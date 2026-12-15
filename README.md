@@ -62,6 +62,8 @@ Each path can be opened in a three-pane view: the path's points from the report,
 - **Load netlist (optional)**: a post-synthesis Verilog netlist, for example from Vivado `write_verilog -mode funcsim`, Genus `write_hdl`, Innovus `saveNetlist`, or Quartus `.vo`. Every cell on the path, generated gates included, is linked to its instance.
 - Dropped `.v` files are sorted into RTL or netlist automatically. Large netlists are shown only around the lines that matter.
 
+![Three-pane view: report points, RTL and post-synthesis netlist, with the selected LUT highlighted in both](docs/screenshot-viewer.png)
+
 Linking follows the instance hierarchy and signal names: Vivado `u_uart/baud_cnt_reg[3]`, generate blocks such as `gen_lane[1].u_lane/...`, Quartus `fir:u_fir|tap_q[3]`, flattened Genus names such as `u_mac_acc_q_reg[15]`, and renamed registers (`_rep`, `_fret`, `_bret`, `~DUPLICATE`). A signal that the tool renamed in some other way may still not be found.
 
 No report at hand? Use the **Samples** buttons (● failing, ● passing). Samples are made up and do not come from a real design; the ones marked **+RTL** / **+netlist** also load a matching RTL and netlist.
@@ -117,7 +119,7 @@ To try your own reports, put them in `tests/fixtures/` (ignored by Git), add a c
 
 ## Feedback and tool requests
 
-- Open an [issue](https://github.com/NguyenDinhNhatNguyen/timing-path-explainer/issues), or email ndnnforwork@gmail.com (the **Request / Support** button on the page).
+- Open an [issue](https://github.com/NguyenDinhNhatNguyen/timing-path-explainer/issues/new/choose) (there are templates for reports that do not parse and for new tools), or email ndnnforwork@gmail.com (the **Request / Support** button on the page).
 - For a report that does not parse, include the tool version and a sample report. Do not send reports containing confidential company data.
 
 ## License
