@@ -396,6 +396,7 @@ const setLang = l => { lang = l; try { localStorage.setItem('tpe-lang', l); } ca
 $('lvi').addEventListener('click', () => setLang('vi')); $('len').addEventListener('click', () => setLang('en'));
 $('helpBtn').addEventListener('click', e => { const b = $('helpBox'); b.hidden = !b.hidden; e.currentTarget.setAttribute('aria-expanded', !b.hidden); });
 $('mailCopy').addEventListener('click', e => copy(TPE.MAIL, e.currentTarget));
+$('src').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('go').click(); } });
 $('go').addEventListener('click', () => run($('src').value, null));
 $('clear').addEventListener('click', () => { $('src').value = ''; rtlFiles = []; rtlIdx = null; nlFiles = []; nlIdx = null; run('', null); $('src').focus(); });
 $('onlyBad').addEventListener('change', render);
