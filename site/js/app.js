@@ -192,6 +192,7 @@
     $(btn).onclick = () => $(input).click();
     $(input).onchange = async e => { await readFiles(e.target.files); e.target.value = ''; };
   }
+  $('src').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('go').click(); } });
   $('go').onclick = () => { if (demo && $('src').value !== SAMPLES[demo].log) { demo = null; sources = []; } analyze(); };
   $('clear').onclick = () => { $('src').value = ''; demo = null; sources = []; analyze(); $('src').focus(); };
   $('srcClear').onclick = () => { sources = []; render(); };

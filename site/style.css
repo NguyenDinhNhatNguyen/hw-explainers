@@ -115,3 +115,5 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
   .vleft{border-right:0;border-bottom:1px solid var(--rule)}.vpane+.vpane{border-left:0;border-top:1px solid var(--rule)}
 }
 @media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}.chk{margin-left:0}}
+.sitefoot .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--rule);padding-top:14px}.sitefoot a{color:inherit;text-decoration:underline;text-underline-offset:3px}.sitefoot a:hover{color:var(--accent)}
+kbd{font:12px var(--mono,ui-monospace,Menlo,Consolas,monospace);padding:1px 5px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px}
