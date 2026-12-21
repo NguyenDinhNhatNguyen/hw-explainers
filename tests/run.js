@@ -96,4 +96,34 @@ assert.ok(explain(parse(S.debouncer_bug.log).groups[1]).some(x => x.key === 'ass
 const T = globalThis.TEXT, ks = o => Object.keys(o).sort().join();
 assert.equal(ks(T.vi), ks(T.en)); assert.equal(ks(T.vi.H), ks(T.en.H)); assert.equal(ks(T.vi.L), ks(T.en.L)); assert.equal(ks(T.vi.H), ks(T.vi.L));
 for (const k of ['reversed', 'inverted', 'shiftLeft', 'shiftRight', 'stuck', 'late', 'assert', 'never', 'extra', 'offset', 'frozen', 'unknown', 'gen']) assert.ok(T.vi.H[k] && T.en.H[k], k);
+// Xcelium: assertion failures come from the simulator, the UVM summary still says 0 errors
+const xm = parseLog(`TOOL:	xrun(64)	25.03-s001: Started on Jul 28, 2026 at 14:59:19 EDT
+SVSEED set randomly from command line: 2142122508
+UVM_INFO @ 0: reporter [RNTST] Running test axi_test...
+xmsim: *E,ASRTST (./axi_sva.sv,81): (time 835 NS) Assertion tb_top.sva.p_rvalid has failed
+xmsim: *E,ASRTST (./axi_sva.sv,81): (time 9855 NS) Assertion tb_top.sva.p_rvalid has failed
+UVM_INFO /uvm/uvm_report_server.svh(851) @ 9865000: reporter [UVM/REPORT/SERVER]
+UVM_ERROR :    0
+UVM_FATAL :    0
+Simulation complete via $finish(1) at time 9865 NS + 65
+/uvm/uvm_root.svh:543     $finish;`);
+assert.deepEqual([xm.status, xm.assertions, xm.end, xm.unitKnown, xm.sim, xm.seed], ['fail', 2, 9865, true, 'Xcelium 25.03-s001', '2142122508']);
+assert.deepEqual(xm.groups.map(g => [g.count, g.comp, g.file, g.line, g.first, g.last]), [[2, 'tb_top.sva.p_rvalid', 'axi_sva.sv', 81, 835, 9855]]);
+
+// VCS: the failing expression is on the next line, the time unit a few lines after $finish
+const vcs = parseLog(`Command: ./simv -l simv.log +ntb_random_seed=7 +UVM_TESTNAME=bus_test
+Compiler version P-2019.06-1; Runtime version P-2019.06-1;  Aug 13 02:14 2020
+UVM_INFO @ 0: reporter [RNTST] Running test ...
+"bus_if.sv", 38: top.bus.a_grant: started at 5ns failed at 15ns
+	Offending '$onehot(grant)'
+UVM_INFO /uvm/uvm_report_server.svh(894) @ 525000: reporter [UVM/REPORT/SERVER]
+UVM_ERROR :    0
+UVM_FATAL :    0
+$finish called from file "/uvm/uvm_root.svh", line 527.
+$finish at simulation time               525000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 525000 ps`);
+assert.deepEqual([vcs.status, vcs.assertions, vcs.end, vcs.unitKnown, vcs.sim, vcs.seed, vcs.test], ['fail', 1, 525, true, 'VCS P-2019.06-1', '7', '']);
+assert.deepEqual(vcs.groups.map(g => [g.comp, g.file, g.line, g.first, g.msg]), [['top.bus.a_grant', 'bus_if.sv', 38, 15, "a_grant: Offending '$onehot(grant)'"]]);
+
 console.log('all tests passed');

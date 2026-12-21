@@ -4,6 +4,8 @@
   const ENTRY = /^#?\s*UVM_(INFO|WARNING|ERROR|FATAL)\s+(?:(.+?)\((\d+)\)\s+)?@\s*([\d.]+)\s*([munpf]?s)?\s*:\s+(\S+)\s+\[([^\]]*)\]\s?(.*)$/;
   const TOTAL = /^#?\s*UVM_(WARNING|ERROR|FATAL)\s*:\s*(\d+)\s*$/;
   const TOOL = /^#?\s*\*\* (Error|Fatal)(?: \([^)]*\))?:\s*(.*)$/;
+  const XM = /^xmsim: \*([EF]),ASRTST \((.+),(\d+)\): \(time ([\d.]+) ([MUNPF]?S)\) (Assertion (\S+) has failed.*?)\s*$/;
+  const VCS = /^"(.+)", (\d+): (\S+): started at \S+ failed at ([\d.]+)([munpf]?s)/;
   const NS = {s:1e9, ms:1e6, us:1e3, ns:1, ps:1e-3, fs:1e-6};
   const VALUE = String.raw`(?:0b[01xz_]+|0x[0-9a-fxz_]+|\d*'[hbd][0-9a-fxz_]+|-?\d+)(?!\w)`;
   const FIRST = new RegExp(String.raw`(?<![\w.#'])` + VALUE, 'i');
@@ -38,14 +40,30 @@
   }
   const shape = s => s.replace(/0b[01xz_]+|0x[0-9a-fxz_]+|\d*'[hbd][0-9a-fxz_]+|-?\b\d+/gi, '#');
 
+  // One assertion or simulator error, from Questa, Xcelium or VCS. The next line may hold the details.
+  function toolError(l, next = '') {
+    let m = l.match(TOOL);
+    if (m) {
+      const t = next.match(/Time:\s*([\d.]+)\s*([munpf]?s)/), f = next.match(/File:\s*(.+?)\s+Line:\s*(\d+)/);
+      return {sev:m[1].toUpperCase(), msg:m[2], comp:(next.match(/Scope:\s*(\S+)/) || [])[1] || '', file:base(f && f[1]), line:f ? +f[2] : null, time:t ? round(+t[1] * NS[t[2]]) : null};
+    }
+    if ((m = l.match(XM))) return {sev:m[1] === 'F' ? 'FATAL' : 'ERROR', msg:m[6], comp:m[7], file:base(m[2]), line:+m[3], time:round(+m[4] * NS[m[5].toLowerCase()])};
+    if ((m = l.match(VCS))) {
+      const why = (next.match(/^\s*(Offending .*?)\s*$/) || [])[1] || 'assertion failed';
+      return {sev:'ERROR', msg:m[3].split('.').pop() + ': ' + why, comp:m[3], file:base(m[1]), line:+m[2], time:round(+m[4] * NS[m[5]])};
+    }
+    return null;
+  }
+
   // Nanoseconds per "@ N" unit: the last UVM time and the $finish time are the same moment.
   function unitNs(lines) {
     const i = lines.findLastIndex(l => /\$finish/.test(l));
-    const t = i >= 0 && (lines[i + 1] || '').match(/Time:\s*([\d.]+)\s*([munpf]?s)/);
+    // Questa and VCS print "Time:" just after $finish, Xcelium prints "at time" just before it
+    const t = i >= 0 && (lines.slice(i + 1, i + 3).join('\n').match(/Time:\s*([\d.]+)\s*([munpf]?s)/) || (lines[i - 1] || '').match(/at time ([\d.]+) ([MUNPF]?S)/));
     const last = i >= 0 && lines.slice(0, i).findLast(l => ENTRY.test(l));
     const at = last && +last.match(ENTRY)[4];
     if (!t || !at) return null;
-    const p = Math.log10(+t[1] * NS[t[2]] / at);
+    const p = Math.log10(+t[1] * NS[t[2].toLowerCase()] / at);
     return Math.abs(p - Math.round(p)) < 1e-3 ? 10 ** Math.round(p) : null;
   }
 
@@ -65,7 +83,7 @@
         const [, sev, file, line, at, u, comp, id, msg] = m;
         const e = {kind:'uvm', sev, id, comp, file:base(file), line:line ? +line : null, msg, time:round(+at * (u ? NS[u] : unit)), lineNo:i + 1};
         seen = true; end = Math.max(end, e.time);
-        if (id === 'RNTST') test = (msg.match(/Running test (\S+?)\.*$/) || [])[1] || test;
+        if (id === 'RNTST') test = (msg.match(/Running test (\w\S*?)\.*$/) || [])[1] || test;
         if (sev !== 'INFO') {
           if (sev === 'FATAL') fatals++; else if (sev === 'ERROR') printed++;
           let p = pairsOf(msg, e.time);
@@ -75,12 +93,9 @@
         }
         prev = e;
       } else if ((m = l.match(TOTAL))) { total[m[1]] = +m[2]; seen = true; }
-      else if ((m = l.match(TOOL))) {
-        const n = lines[i + 1] || '', t = n.match(/Time:\s*([\d.]+)\s*([munpf]?s)/), f = n.match(/File:\s*(.+?)\s+Line:\s*(\d+)/);
-        const time = t ? round(+t[1] * NS[t[2]]) : null;
-        assertions++; end = Math.max(end, time || 0);
-        const comp = (n.match(/Scope:\s*(\S+)/) || [])[1] || '';
-        add(['tool', comp, shape(m[2])].join('|'), {kind:'assert', sev:m[1].toUpperCase(), id:'', comp, file:base(f && f[1]), line:f ? +f[2] : null, msg:m[2], time, lineNo:i + 1}, []);
+      else if ((m = toolError(l, lines[i + 1]))) {
+        assertions++; end = Math.max(end, m.time || 0);
+        add(['tool', m.comp, shape(m.msg)].join('|'), {kind:'assert', id:'', ...m, lineNo:i + 1}, []);
       }
     });
     const errors = Math.max(total.ERROR || 0, printed);
@@ -88,7 +103,8 @@
     const finished = total.ERROR != null;
     const status = errors + fatals + assertions ? 'fail' : !seen ? 'unknown' : finished ? 'pass' : 'cut';
     const find = re => (text.match(re) || [])[1] || '';
-    const sim = [find(/^#?\s*(?:\/\/\s*)?(Questa\S* Sim\S*|ModelSim\b.*?)\s*$/m), find(/^#?\s*\/\/\s*Version (\S+)/m)].filter(Boolean).join(' ');
-    return {status, finished, test, sim, seed:find(/-sv_seed\s+(\S+)/), errors, printed, fatals, assertions, warnings:total.WARNING || 0, warnGroups:[...warnings.values()], end, unitKnown:!!known, lines, groups:[...groups.values()]};
+    const vcs = find(/^Compiler version ([^;\s]+)/m), xm = find(/^TOOL:\s+xrun\S*\s+([^\s:]+)/m);
+    const sim = vcs ? 'VCS ' + vcs : xm ? 'Xcelium ' + xm : [find(/^#?\s*(?:\/\/\s*)?(Questa\S* Sim\S*|ModelSim\b.*?)\s*$/m), find(/^#?\s*\/\/\s*Version (\S+)/m)].filter(Boolean).join(' ');
+    return {status, finished, test, sim, seed:find(/^SVSEED .*: (\d+)/m) || find(/(?:-sv_seed\s+|\+ntb_random_seed=)(\S+)/), errors, printed, fatals, assertions, warnings:total.WARNING || 0, warnGroups:[...warnings.values()], end, unitKnown:!!known, lines, groups:[...groups.values()]};
   };
 })();

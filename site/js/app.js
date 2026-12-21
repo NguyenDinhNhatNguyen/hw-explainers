@@ -9,7 +9,7 @@
   const ROWS = 3, BITS = 32, CAP = 200, AROUND = 40;
   const TOOLS = [
     {id:'questa', name:'Questa / ModelSim', cmd:'vsim -c -sv_seed random <top> \\\n  +UVM_TESTNAME=<test> \\\n  -do "run -all; quit" | tee run.log'},
-    {id:'other', name:'VCS / Xcelium', beta:true, cmd:'# VCS\n./simv +UVM_TESTNAME=<test> -l run.log\n# Xcelium\nxrun -uvm <files> +UVM_TESTNAME=<test> -l run.log'},
+    {id:'other', name:'VCS / Xcelium', cmd:'# VCS\n./simv +UVM_TESTNAME=<test> -l run.log\n# Xcelium\nxrun -uvm <files> +UVM_TESTNAME=<test> -l run.log'},
     {id:'more', key:'otherT'},
   ];
   const DEMOS = [['uart_rx_bug', 'sUart', ''], ['spi_slave_bug', 'sSpi', ''], ['debouncer_bug', 'sDeb', ''], ['uart_rx_pass', 'sPass', 'good']];
@@ -44,10 +44,9 @@
   // ---------- input card ----------
   function drawTabs() {
     const L = T(), tool = TOOLS.find(t => t.id === tab);
-    $('tabs').replaceChildren(...TOOLS.map(t => h('button', {role:'tab', 'aria-selected':t.id === tab, 'aria-controls':'panel', onclick:() => { tab = t.id; store.set('tab', tab); drawTabs(); }},
-      t.name || L[t.key], t.beta ? h('span', {class:'tag'}, 'beta') : null)));
+    $('tabs').replaceChildren(...TOOLS.map(t => h('button', {role:'tab', 'aria-selected':t.id === tab, 'aria-controls':'panel', onclick:() => { tab = t.id; store.set('tab', tab); drawTabs(); }}, t.name || L[t.key])));
     const left = tool.cmd
-      ? h('div', {}, h('div', {class:'cmdhead'}, h('b', {}, L.runHow), h('button', {onclick:e => copy(tool.cmd, e.currentTarget)}, L.copy)), h('pre', {}, tool.cmd), tool.beta ? h('p', {class:'small betanote'}, L.beta) : null)
+      ? h('div', {}, h('div', {class:'cmdhead'}, h('b', {}, L.runHow), h('button', {onclick:e => copy(tool.cmd, e.currentTarget)}, L.copy)), h('pre', {}, tool.cmd))
       : h('div', {}, h('b', {}, L.otherT), h('p', {}, L.otherD), h('a', {class:'btn', href:mailto(L.reqBtn)}, L.reqBtn));
     $('panel').replaceChildren(left, h('div', {}, h('b', {}, L.samples), ' ', h('span', {class:'small'}, L.sampleNote),
       h('div', {class:'sbtns'}, ...DEMOS.map(([k, label, dot]) => h('button', {'aria-pressed':demo === k, onclick:() => loadDemo(k)}, h('i', {class:'dot ' + dot}), L[label], h('span', {class:'rtag'}, '+SV')))),

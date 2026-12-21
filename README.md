@@ -4,6 +4,8 @@ Read UVM simulation logs in your browser. Identical failures are grouped, placed
 
 **Try it:** https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/
 
+![UVM Log Explainer analyzing a failing UART receiver log and reporting that the bit order is reversed](docs/screenshot-light.png)
+
 ## Use it
 
 Use the online page, open `site/index.html`, or run `npm start` and go to http://localhost:8000. Pick a sample, or paste, drop or import a log.
@@ -14,12 +16,15 @@ Use the online page, open `site/index.html`, or run `npm start` and go to http:/
 - **Viewer**: load your `.sv` files to see every occurrence next to the source line and the log around it. Files are matched by the name in the log.
 - **Copy summary**: plain text for a bug report.
 
+![Three-pane view: every occurrence, the testbench line that reported it, and the log around it](docs/screenshot-viewer.png)
+
 ## What it reads
 
 | Simulator | Support |
 |---|---|
 | Questa | UVM messages and `** Error` lines. Checked on 90 logs from Questa 10.2c |
-| VCS, Xcelium | Beta: standard UVM messages only, not tested on real logs |
+| Xcelium | UVM messages and `ASRTST` assertion failures. Checked on 11 public logs, versions 18.09 to 25.03 |
+| VCS | UVM messages and `Offending` assertion failures. Checked on 7 public UVM logs, versions 2011.12 to 2019.06, and 5 assertion logs |
 
 Expected and actual values are read from messages written as `EXPECTED ... ACTUAL ...` or `ref=... act=...`. Other messages are still grouped. Suggestions are rule-based starting points.
 
