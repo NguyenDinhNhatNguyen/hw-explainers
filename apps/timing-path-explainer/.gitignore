@@ -1,0 +1,7 @@
+# Your own timing reports, kept out of the repo
+tests/fixtures/
+*.rpt
+
+node_modules/
+.DS_Store
+Thumbs.db

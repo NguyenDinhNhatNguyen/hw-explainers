@@ -1,0 +1,15 @@
+{
+  "name": "timing-path-explainer",
+  "version": "0.1.0",
+  "description": "Explain FPGA and ASIC timing reports (Vivado, Quartus, Genus, Tempus, OpenSTA) in the browser.",
+  "private": true,
+  "license": "MIT",
+  "author": "NguyenDinhNhatNguyen",
+  "scripts": {
+    "start": "npx --yes http-server site -p 8000 -c-1",
+    "test": "node tests/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
