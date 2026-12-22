@@ -6,7 +6,7 @@
   "bin": {"fw-register-check": "cli.js"},
   "files": ["cli.js", "site/js/core.js", "README.md", "LICENSE"],
   "engines": {"node": ">=18"},
-  "repository": {"type": "git", "url": "git+https://github.com/NguyenDinhNhatNguyen/fw-register-check.git"},
+  "repository": {"type": "git", "url": "git+https://github.com/NguyenDinhNhatNguyen/hw-explainers.git", "directory": "apps/fw-register-check"},
   "keywords": ["firmware", "fpga", "register", "header", "log", "bring-up"],
   "scripts": {
     "lint": "node -e \"const fs=require('fs'),{execFileSync}=require('child_process');const ls=d=>fs.readdirSync(d).filter(n=>n.endsWith('.js')).map(n=>d+'/'+n);for(const f of ['cli.js',...ls('site/js'),...ls('tests')])execFileSync(process.execPath,['--check',f],{stdio:'inherit'})\"",
