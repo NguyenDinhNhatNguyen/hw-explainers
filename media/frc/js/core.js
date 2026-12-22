@@ -141,6 +141,9 @@
         if (m) defines.add(m[1]);
         return s.replace(/[^\n]/g, ' ');
       });
+      // Names the file declares itself also count as defined: enum constants and uppercase tables or constants.
+      for (const e of code.matchAll(/\benum\b[^{;]*\{([^}]*)\}/g)) for (const part of e[1].split(',')) { const n = /^\s*([A-Za-z_]\w*)/.exec(part); if (n) defines.add(n[1]); }
+      for (const d of code.matchAll(/\b([A-Za-z_]\w*)[\s*]+([A-Z][A-Z0-9_]*)\s*(?:\[|=(?!=))/g)) if (!/^(return|case|sizeof|else|do|goto)$/.test(d[1])) defines.add(d[2]);
       const statements = [];
       const re = /[^;{}]+/g;
       let m;
