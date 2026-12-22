@@ -27,7 +27,7 @@ exports.run = async () => {
     ['hwx.uvm.explain', 'uvm', [f('uvm/uvm.log')], /UVM_ERROR|lỗi/i],
     ['hwx.tpe.explain', 'tpe', [f('timing.rpt')], /demo_top|slack/i],
     ['hwx.psc.check', 'psc', [f('pd/A')], /6 checks fail|6 mục chưa đạt/],
-    ['hwx.psc.compare', 'psc', [f('pd/A'), f('pd/B')], /9 checks better|9 mục tốt lên/],
+    ['hwx.psc.compare', 'psc', [f('pd/A'), f('pd/B')], /11 checks better|11 mục tốt lên/],
   ];
   for (const [id, app, uris, expect] of cases) {
     await vscode.commands.executeCommand(id, uris[0], uris);
