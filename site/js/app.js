@@ -334,6 +334,7 @@ function drawViewer() {
     const focus = e && e.file === file ? (e.asg[e.asg.length - 1] || e.decl) : null;
     const src = rtlFiles.find(f => f.name === file);
     $('vRcode').innerHTML = src ? codeHTML(src.text, marks, focus) : '';
+    Object.assign($('vRcode').dataset, {file: src ? file : '', line: focus || 1});
     $('vRinfo').querySelectorAll('[data-l]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); scrollIn($('vRcode'), +a.dataset.l); }));
     scrollIn($('vRcode'), focus || [...marks.keys()][0] || 1);
   }
@@ -351,6 +352,7 @@ function drawViewer() {
       : `<span>${esc(L.vNlNone)}</span>`;
     const src = nlFiles.find(f => f.name === file);
     $('vNcode').innerHTML = src ? codeHTML(src.text, marks, cur.cell && cur.cell.line) : '';
+    Object.assign($('vNcode').dataset, {file: src ? file : '', line: (cur.cell && cur.cell.file === file && cur.cell.start) || 1});
     $('vNinfo').querySelectorAll('[data-l]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); scrollIn($('vNcode'), +a.dataset.l); }));
     scrollIn($('vNcode'), (cur.cell && cur.cell.file === file && cur.cell.start) || [...marks.keys()][0] || 1);
   }
@@ -377,6 +379,8 @@ function readHdl(list, prefer) {
       if (fs.length) render();
     });
 }
+// VS Code extension (hw-explainers-vscode) sends files from the editor here.
+window.hostLoad = p => { if (p.report) { $('src').value = p.report.text; run(p.report.text, null); } if (p.hdl.length) readHdl(p.hdl.map(f => new File([f.text], f.name)), 'rtl'); };
 $('rtlFile').addEventListener('change', e => { readHdl(e.target.files, 'rtl'); e.target.value = ''; });
 $('nlFile').addEventListener('change', e => { readHdl(e.target.files, 'nl'); e.target.value = ''; });
 $('rtlClear').addEventListener('click', () => setRtl([]));
