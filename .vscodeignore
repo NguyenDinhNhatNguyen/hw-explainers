@@ -1,0 +1,6 @@
+tests/**
+scripts/**
+node_modules/**
+.vscode-test/**
+.gitignore
+*.vsix
