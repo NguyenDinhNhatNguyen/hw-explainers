@@ -194,7 +194,7 @@
     $('vCode').replaceChildren(...lines.map((l, i) => h('div', {class: 'ln' + (i + 1 === it.line ? ' sel' : near.has(i + 1) ? ' near' : '')}, h('span', {}, i + 1), h('code', {}, l))));
     Object.assign($('vCode').dataset, {file: it.file, line: it.line});
     const [what, fix] = L.H[KEY(it.check)] || ['', ''];
-    const extra = it.status === 'review' ? (it.check === 'conn' ? L.HR.conn : L.HR.tiny) : it.status === 'unknown' ? L.HR.unknown : '';
+    const extra = it.status === 'review' ? (it.data.tempus ? L.HR.tempus : it.check === 'conn' ? L.HR.conn : L.HR.tiny) : it.status === 'unknown' ? L.HR.unknown : '';
     $('vExp').replaceChildren(
       h('p', {}, badge(it.status, L.ST[it.status]), ' ', metric(it)),
       extra ? h('p', {class: 'small'}, extra) : '',

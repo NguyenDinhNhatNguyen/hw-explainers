@@ -21,7 +21,7 @@ const by = (r, key) => r.items.find(i => i.key === key);
   assert.deepStrictEqual(a.unknown, ['notes.txt']);
   const st = Object.fromEntries(a.items.map(i => [i.key, i.status]));
   assert.deepStrictEqual(st, {
-    'setup@postRoute': 'fail', 'hold@postRoute': 'pass', 'drv@postRoute': 'fail', 'density@postRoute': 'info',
+    'setup@postRoute': 'review', 'hold@postRoute': 'pass', 'drv@postRoute': 'fail', 'density@postRoute': 'info',
     'drc': 'fail', 'conn': 'review', 'antenna': 'pass', 'power': 'info', 'sta-setup': 'fail', 'sta-hold': 'pass',
     'pv-drc': 'fail', 'pv-ant': 'fail', 'lvs': 'pass', 'ir@VDD': 'pass', 'ir-layer': 'info'});
   const setup = by(a, 'setup@postRoute');
@@ -68,6 +68,29 @@ const by = (r, key) => r.items.find(i => i.key === key);
   // ---- two files of the same check get separate keys
   const two = P.checklist([S.A[6], {name: 'sta2/setup.rpt', text: S.A[6].text}]);
   assert.deepStrictEqual(two.items.map(i => i.key), ['sta-setup', 'sta-setup#2']);
+
+  // ---- Pegasus summary written as 'Rules in database: N, rules with results: N, results: N' (made-up sample)
+  const sumDrc = 'Rules in database: 120, rules with results: 2, results: 5\nMacros read: 2\n\nresults at macro std area  rule: description\n      4        0        4  M2.S.1: Metal2 spacing\n                          (1.0, 2.0) - (1.1, 2.1)  std area\n      1        1        0  V1.EN.2: Via1 enclosure\n';
+  const sumAntClean = 'Rules in database: 20, rules with results: 0, results: 0\nMacros read: 2\n\nresults at macro std area  rule: description\n';
+  const ps = P.checklist([{name: 'run/pv/drc/summary.txt', text: sumDrc}, {name: 'run/pv/ant/summary.txt', text: sumAntClean}]).items;
+  assert.deepStrictEqual(ps.map(i => [i.key, i.status, i.value]), [['pv-drc', 'fail', 5], ['pv-ant', 'pass', 0]], 'summary.txt read');
+  assert.deepStrictEqual(ps[0].data.rules.map(r => [r.rule, r.count]), [['M2.S.1', 4], ['V1.EN.2', 1]]);
+
+  // ---- a negative timeDesign WNS is only a review when Tempus sign-off for the same check is in the run
+  const tdFail = S.A.find(f => f.name === 'pnr/soc_top_postRoute.summary');
+  const withTempus = P.checklist([tdFail, S.B.find(f => f.name === 'sta/setup.rpt')]).items;
+  assert.strictEqual(by({items: withTempus}, 'setup@postRoute').status, 'review', 'Tempus decides sign-off');
+  assert.strictEqual(by(P.checklist([tdFail]), 'setup@postRoute').status, 'fail', 'alone it still fails');
+
+  // ---- compare pairs repeated checks by their path in the run, not by reading order
+  const aSet = S.A.find(f => f.name === 'sta/setup.rpt').text, bSet = S.B.find(f => f.name === 'sta/setup.rpt').text;
+  const runA = P.checklist([{name: 'r1/base/setup.rpt', text: aSet}, {name: 'r1/unc/setup.rpt', text: bSet}]).items;
+  const runB = P.checklist([{name: 'r2/unc/setup.rpt', text: bSet}]).items;
+  const pairs = P.compare(runA, runB).map(r => [r.a && r.a.file, r.b && r.b.file, r.change]);
+  assert.deepStrictEqual(pairs.sort(), [['r1/base/setup.rpt', null, 'gone'], ['r1/unc/setup.rpt', 'r2/unc/setup.rpt', 'same']].sort(), 'unc pairs with unc');
+  // one report on each side still pairs when the paths differ
+  const one = P.compare(P.checklist([{name: 'x/setup_old.rpt', text: aSet}]).items, P.checklist([{name: 'y/setup_new.rpt', text: bSet}]).items);
+  assert.deepStrictEqual(one.map(r => !!(r.a && r.b)), [true], 'single reports pair');
 
   // ---- compare A with B
   const rows = Object.fromEntries(P.compare(a.items, b.items).map(r => [r.key, r.change]));
