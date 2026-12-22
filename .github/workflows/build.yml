@@ -1,0 +1,69 @@
+name: Sync, test and package
+
+# Pulls the four app repos, copies their site/ into media/, runs the tests and builds the .vsix.
+# A v* tag also publishes the .vsix as a release. The weekly run catches app changes made since.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: hw-explainers-vscode}
+      # sync.js reads ../tpe, ../uvm-log-explainer, ../fw-register-check, ../pd-signoff-check
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/timing-path-explainer, path: tpe}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/uvm-log-explainer, path: uvm-log-explainer}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/fw-register-check, path: fw-register-check}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/pd-signoff-check, path: pd-signoff-check}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+
+      - name: Sync the apps into media/
+        working-directory: hw-explainers-vscode
+        run: |
+          npm ci
+          npm run sync
+          if [ -n "$(git status --porcelain -- media)" ]; then
+            echo "::warning::media/ in this repo is behind the app repos. This build uses the fresh copy; run npm run sync and commit to keep the repo in step."
+            git status --short -- media
+          fi
+
+      - name: Unit tests
+        working-directory: hw-explainers-vscode
+        run: npm test
+
+      - name: Tests inside VS Code
+        working-directory: hw-explainers-vscode
+        run: xvfb-run -a npm run test:e2e
+
+      - name: Package
+        working-directory: hw-explainers-vscode
+        run: npx vsce package --no-dependencies -o hw-explainers.vsix
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hw-explainers-vsix
+          path: hw-explainers-vscode/hw-explainers.vsix
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: hw-explainers-vscode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv hw-explainers.vsix "hw-explainers-${GITHUB_REF_NAME#v}.vsix"
+          gh release create "$GITHUB_REF_NAME" "hw-explainers-${GITHUB_REF_NAME#v}.vsix" --title "${GITHUB_REF_NAME#v}" --notes "Install: code --install-extension hw-explainers-${GITHUB_REF_NAME#v}.vsix"
