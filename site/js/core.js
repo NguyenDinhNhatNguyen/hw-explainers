@@ -18,6 +18,9 @@
     if (/Command:\s+verify_drc\b|^No DRC violations were found|Total Violations : \d+ Viols/m.test(t)) return 'verifyDrc';
     if (/verifyConnectivity|Verify Connectivity Report/.test(t)) return 'connectivity';
     if (/verifyProcessAntenna/.test(t)) return 'antenna';
+    if (/report_constraint\b[^\n]*-all_violators/.test(t) || (/^(max_delay\/setup|min_delay\/hold)\s*$/m.test(t) && /^Check type : /m.test(t))) return 'violators';
+    if (/Command:\s+checkPlace\b|^## Number of Unplaced Instances = \d+/m.test(t)) return 'checkPlace';
+    if (/Verification Report/.test(t) && /^\s*\d+\.\s+Compare Results:/m.test(t)) return 'lec';
     if (/^Path \d+: (MET|VIOLATED) \w+ Check/m.test(t)) return 'tempus';
     if (/^Total Power:\s+[\d.]/m.test(t)) return 'power';
     return null;
@@ -62,6 +65,30 @@
         if (sl) { const v = num(L[sl - 1].match(/(-?[\d.]+)\s*$/)[1]); if (worst == null || v < worst) worst = v; }
       });
       return [{check: 'sta-' + check, line: firstBad || first, status: violated ? 'fail' : 'pass', data: {met, violated, worst}, value: worst, better: 'higher'}];
+    },
+    violators(t, L) {
+      // Sections are "max_delay/setup", "min_delay/hold" or "Check type : <name>"; a violation row ends in a negative slack (and a view name).
+      const sections = [];
+      let cur = null;
+      L.forEach((s, i) => {
+        const h = s.match(/^(max_delay\/setup|min_delay\/hold)\s*$/) || s.match(/^Check type : (\S+)/);
+        if (h) { cur = {name: h[1], count: 0, line: i + 1}; sections.push(cur); return; }
+        if (cur && (/\bVIOLATED\b/.test(s) || /\s-[\d.]+\s+\S+\s*$/.test(s) && /-?[\d.]+\s+-?[\d.]+\s+-[\d.]+\s+\S+\s*$/.test(s))) cur.count++;
+      });
+      const bad = sections.filter(x => x.count), total = bad.reduce((n, x) => n + x.count, 0);
+      return [{check: 'viol', line: bad.length ? bad[0].line : 1, status: !sections.length ? 'unknown' : total ? 'fail' : 'pass', data: {sections: bad, total}, value: total, better: 'lower'}];
+    },
+    checkPlace(t, L) {
+      const ul = lineOf(L, /Number of Unplaced Instances = \d+/), pl = lineOf(L, /Number of Placed Instances = \d+/), clean = lineOf(L, /No violations found/i);
+      const unplaced = ul ? +L[ul - 1].match(/= (\d+)/)[1] : null, placed = pl ? +L[pl - 1].match(/= (\d+)/)[1] : null;
+      // shortcut: only the clean wording is known; other wording stays "unknown" until a real report with violations is seen.
+      const status = unplaced ? 'fail' : clean ? 'pass' : 'unknown';
+      return [{check: 'place', line: unplaced ? ul : clean || ul || 1, status, data: {placed, unplaced}, value: unplaced, better: 'lower'}];
+    },
+    lec(t, L) {
+      const n = lineOf(L, /^\s*\d+\.\s+Compare Results:/), result = n ? (L[n - 1].match(/Compare Results:\s*([A-Z][A-Z:]*)/) || [])[1] || null : null;
+      const status = result === 'PASS' ? 'pass' : /^FAIL/.test(result || '') ? 'fail' : result === 'ABORT' ? 'review' : 'unknown';
+      return [{check: 'lec', line: n || 1, status, data: {result}, value: result}];
     },
     verifyDrc(t, L) {
       const tot = lineOf(L, /Total Violations : \d+ Viols/), clean = lineOf(L, /^No DRC violations were found/);

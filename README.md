@@ -20,11 +20,14 @@ Reports are recognised by content, not file name. `.gz` files are unpacked in th
 | DRV | same summary | no net with max_tran, max_cap, max_fanout or max_length |
 | Density | same summary | not graded |
 | Setup, hold, recovery, removal (sign-off) | Tempus `report_timing` | no VIOLATED path |
+| Remaining violations (sign-off) | Tempus `report_constraint -all_violators` | every section says no paths or no violations |
 | DRC | Innovus `verify_drc` | 0 violations |
 | Connectivity | Innovus `verifyConnectivity` | no problems (power-net-only problems are flagged for review) |
 | Antenna | Innovus `verifyProcessAntenna` | `No Violations Found` |
 | DRC, antenna (sign-off) | Pegasus `result.sum`, or a short summary starting `Rules in database: N, rules with results: N, results: N` | `Total DRC Results` = 0, or `results: 0` |
 | LVS | Pegasus `.lvsrpt.cls` | `Run Result : MATCH` |
+| Placement | Innovus `checkPlace` | `No violations found` and 0 unplaced instances (any other wording shows as unknown) |
+| Logic equivalence | Conformal `report_verification` | `Compare Results: PASS` (`ABORT` is flagged for review, `FAIL` fails) |
 | IR drop | Voltus `*.main.rpt`, `*.layerbased_ir.rpt` | `Number of Violations` = 0 |
 | Power | `report_power` | not graded |
 

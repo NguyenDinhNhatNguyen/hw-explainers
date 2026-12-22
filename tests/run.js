@@ -115,6 +115,30 @@ const by = (r, key) => r.items.find(i => i.key === key);
   const tie = P.compare(P.checklist([{name: 'r1/x/setup.rpt', text: aSet}, {name: 'r1/y/setup.rpt', text: aSet}]).items, P.checklist([{name: 'r2/z/setup.rpt', text: bSet}]).items);
   assert.ok(tie.every(r => !(r.a && r.b)), 'a tie pairs nothing');
 
+  // ---- Tempus all-violators, Innovus checkPlace, Conformal LEC (made-up reports in the real layouts)
+  const viol = ok => ['#  Command:           report_constraint -all_violators > /home/user/run/violators.rpt', '', 'max_delay/setup', '---------------------------',
+    ...(ok ? ['No paths found'] : ['      End Point            Slack    Cause     View', '      u_a_reg[1]/D r      -0.031     VIOLATED     av_setup', '      u_a_reg[2]/D r',
+      '                          -0.012     VIOLATED     av_setup']), '', 'min_delay/hold', '---------------------------', 'No paths found', '',
+    'Check type : max_transition', '---------------------------',
+    ...(ok ? [' No Violations found'] : ['     Pin Name      Required     Actual     Slack     View', '     u_cg/ECK', '                   0.280        0.410      -0.130    av_setup']), '',
+    'Check type : max_capacitance', '---------------------------', ' No Violations found', ''].join('\n');
+  const place = (clean, unplaced) => ['#  Command:           checkPlace /home/user/run/placement_check.rpt', ...(clean ? ['## No violations found ##'] : []), '## Summary: ',
+    '## Number of Placed Instances = 1200', `## Number of Unplaced Instances = ${unplaced}`, ''].join('\n');
+  const lec = res => ['=====', '                            Verification Report', '-----', 'Category                     Count', '-----',
+    '1. Non-standard modeling options used:          0', '-----', '5. Design ambiguity:                            1', '-----', `6. Compare Results:                        ${res}`, '====='].join('\n');
+  assert.deepStrictEqual([viol(1), place(1, 0), lec('PASS')].map(P.detect), ['violators', 'checkPlace', 'lec']);
+  const only = (name, text) => P.checklist([{name, text}]).items;
+  const vb = only('sta/violators.rpt', viol(0))[0], vg = only('sta/violators.rpt', viol(1))[0];
+  assert.deepStrictEqual([vb.check, vb.status, vb.value, vb.data.sections.map(x => x.name + ':' + x.count)], ['viol', 'fail', 3, ['max_delay/setup:2', 'max_transition:1']]);
+  assert.strictEqual(vb.line, 3, 'opens at the first section with violations');
+  assert.deepStrictEqual([vg.status, vg.value, vg.data.sections.length], ['pass', 0, 0]);
+  assert.deepStrictEqual([place(1, 0), place(0, 3), place(0, 0)].map(t => only('pnr/placement_check.rpt', t)[0]).map(i => [i.check, i.status, i.data.unplaced]),
+    [['place', 'pass', 0], ['place', 'fail', 3], ['place', 'unknown', 0]]);
+  const lecs = ['PASS', 'ABORT', 'FAIL:NONEQ', 'PASS,'].map(r => only('lec/lec_verification.rpt', lec(r))[0]);
+  assert.deepStrictEqual(lecs.map(i => [i.check, i.status, i.data.result]), [['lec', 'pass', 'PASS'], ['lec', 'review', 'ABORT'], ['lec', 'fail', 'FAIL:NONEQ'], ['lec', 'pass', 'PASS']]);
+  assert.strictEqual(lecs[1].line, 10, 'opens at the Compare Results line');
+  assert.strictEqual(P.compare([lecs[1]], [lecs[0]])[0].change, 'better', 'ABORT to PASS is better');
+
   // ---- compare A with B
   const rows = Object.fromEntries(P.compare(a.items, b.items).map(r => [r.key, r.change]));
   assert.strictEqual(rows['setup@postRoute'], 'better');

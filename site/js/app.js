@@ -10,7 +10,7 @@
   const MODES = {check: ['run'], compare: ['A', 'B']};
   const STATUS = ['fail', 'review', 'unknown', 'pass', 'info'];
   const CHANGES = ['worse', 'better', 'changed', 'new', 'gone', 'same'];
-  const GROUP = c => /^(setup|hold|sta-)/.test(c) ? 'timing' : /^(ir|power)/.test(c) ? 'power' : 'physical';
+  const GROUP = c => /^(setup|hold|sta-|viol)/.test(c) ? 'timing' : /^(ir|power)/.test(c) ? 'power' : 'physical';
   const KEY = c => c.startsWith('sta-') ? 'sta' : c.startsWith('pv-') ? 'pv' : c;
   // shortcut: skips layout databases and images by extension, and anything over 30 MB.
   const SKIP = /\.(gif|png|jpe?g|svg|gds|gds2|oas|oasis|def|lef|db|enc|dat|bin|pdf|spef|sdf|v|vg)(\.gz)?$/i, MAX = 30e6;
@@ -194,7 +194,7 @@
     $('vCode').replaceChildren(...lines.map((l, i) => h('div', {class: 'ln' + (i + 1 === it.line ? ' sel' : near.has(i + 1) ? ' near' : '')}, h('span', {}, i + 1), h('code', {}, l))));
     Object.assign($('vCode').dataset, {file: it.file, line: it.line});
     const [what, fix] = L.H[KEY(it.check)] || ['', ''];
-    const extra = it.status === 'review' ? (it.data.tempus ? L.HR.tempus : it.check === 'conn' ? L.HR.conn : L.HR.tiny) : it.status === 'unknown' ? L.HR.unknown : '';
+    const extra = it.status === 'review' ? (it.data.tempus ? L.HR.tempus : it.check === 'conn' ? L.HR.conn : it.check === 'lec' ? L.HR.abort : L.HR.tiny) : it.status === 'unknown' ? L.HR.unknown : '';
     $('vExp').replaceChildren(
       h('p', {}, badge(it.status, L.ST[it.status]), ' ', metric(it)),
       extra ? h('p', {class: 'small'}, extra) : '',
