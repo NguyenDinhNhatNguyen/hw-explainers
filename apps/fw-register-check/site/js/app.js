@@ -75,7 +75,7 @@
       drawInput(); analyze();
     } catch (e) { $('msg').textContent = T().badFile; }
   }
-  // VS Code extension (hw-explainers-vscode) sends files from the editor here.
+  // VS Code extension (vscode/ in hw-explainers) sends files from the editor here.
   window.hostLoad = p => { mode = p.mode; for (const k in files) files[k] = p.slots[k] || []; for (const k in pasted) pasted[k] = ''; pasteOpen.clear(); demo = false; drawInput(); analyze(); };
   function loadDemo() {
     Object.assign(files, {old: SAMPLES.old, new: SAMPLES.new, app: SAMPLES.app, hdr: SAMPLES.old, logA: SAMPLES.logA, logB: SAMPLES.logB});

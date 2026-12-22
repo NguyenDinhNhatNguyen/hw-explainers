@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'none'">
+<title>HW Explainers</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfbf9;--ink:#16202b;--mute:#5b6672;--line:#dfe2e5;--acc:#1f5fbf}
+@media (prefers-color-scheme:dark){:root{--bg:#121820;--ink:#e8edf2;--mute:#9aa6b2;--line:#2a3440;--acc:#7fb0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px}
+header .brand{display:flex;align-items:center;gap:12px}h1{font-size:2rem;margin:0}
+p.lead{color:var(--mute);max-width:62ch}
+ul{list-style:none;padding:0;margin:28px 0;display:grid;gap:12px}
+li a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}
+li a:hover,li a:focus-visible{border-color:var(--acc)}li b{color:var(--acc);font-size:1.1rem}li span{display:block;color:var(--mute)}
+a{color:var(--acc)}footer{border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><svg width="40" height="40" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="10" fill="currentColor"/><path d="M12 30h22M12 23h14M12 16h22" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg><h1>HW Explainers</h1></div>
+<p class="lead">Four small tools for hardware work: timing paths, UVM logs, FPGA test firmware and physical-design sign-off reports. They run in your browser, and files never leave your machine.</p></div></header>
+<main><div class="wrap" style="padding-top:0">
+<ul>
+<li><a href="timing-path-explainer/"><b>Timing Path Explainer</b><span>Explains Vivado, Quartus, Genus/Tempus and OpenSTA timing paths.</span></a></li>
+<li><a href="uvm-log-explainer/"><b>UVM Log Explainer</b><span>Groups and explains failures in UVM simulation logs.</span></a></li>
+<li><a href="fw-register-check/"><b>FW Register Check</b><span>Checks FPGA test firmware against register headers and compares board runs.</span></a></li>
+<li><a href="pd-signoff-check/"><b>PD Signoff Check</b><span>Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports.</span></a></li>
+</ul>
+<p>Prefer VS Code? <a href="https://github.com/NguyenDinhNhatNguyen/hw-explainers/releases/latest">Download the extension</a>: right-click a report, log or C file and the tool opens beside it.</p>
+</div></main>
+<footer><div class="wrap">Source and issues: <a href="https://github.com/NguyenDinhNhatNguyen/hw-explainers">github.com/NguyenDinhNhatNguyen/hw-explainers</a>. MIT licence.</div></footer>
+</body></html>

@@ -1,65 +1,38 @@
-# HW Explainers for VS Code
+# HW Explainers
 
-Three browser tools for hardware work, inside VS Code. Right-click a file and the tool opens beside it with that file loaded. Nothing is sent anywhere: the pages run in a webview with no network access.
+Four small browser tools for hardware work, and a VS Code extension that runs them next to your files. Everything runs locally: reports, logs and code never leave your machine.
 
-| Tool | Command | Right-click on |
+**Home page:** https://nguyendinhnhatnguyen.github.io/hw-explainers/
+
+| Tool | What it does | Folder |
 |---|---|---|
-| [Timing Path Explainer](https://nguyendinhnhatnguyen.github.io/timing-path-explainer/) | Timing Path Explainer: Explain timing report | `.rpt`, `.txt`, `.log`, `.timing` (select `.v`/`.sv`/`.vhd` too to map paths to RTL) |
-| [UVM Log Explainer](https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/) | UVM Log Explainer: Explain UVM log | `.log` (the workspace's `.sv`/`.svh` files are sent along, up to 300 files or 5 MB) |
-| [FW Register Check](https://nguyendinhnhatnguyen.github.io/fw-register-check/) | FW Register Check: Check access / Compare headers / Compare board logs | `.c`, `.h`, folders, `.log` |
-| [PD Signoff Check](https://nguyendinhnhatnguyen.github.io/pd-signoff-check/) | PD Signoff Check: Sign-off checklist / Compare two runs | report folders, `.rpt`, `.sum`, `.summary`, `.cls`, `.gz` (select two folders to compare without a dialog) |
+| [Timing Path Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/timing-path-explainer/) | Explains Vivado, Quartus, Genus/Tempus and OpenSTA timing paths | [apps/timing-path-explainer](apps/timing-path-explainer) |
+| [UVM Log Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/uvm-log-explainer/) | Groups and explains failures in UVM simulation logs | [apps/uvm-log-explainer](apps/uvm-log-explainer) |
+| [FW Register Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/fw-register-check/) | Checks FPGA test firmware against register headers, compares board runs; also a CLI | [apps/fw-register-check](apps/fw-register-check) |
+| [PD Signoff Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/pd-signoff-check/) | Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports | [apps/pd-signoff-check](apps/pd-signoff-check) |
+| VS Code extension | All four tools inside VS Code, with Open in editor and a Problems check | [vscode](vscode) |
 
-In the viewer, click a line number, or press **Open in editor**, to jump to that line in the source file.
+## Install the VS Code extension
 
-## Problems tab
-
-FW Register Check can check the workspace's C files against the register headers and list what it finds in the Problems tab: must-fix findings as warnings, the rest as information. It never marks errors, since its rules are heuristics, not the compiler.
-
-It is off by default. Run **FW Register Check: Refresh problems** to check once, or set `"fwRegisterCheck.problems": true` in a project's `.vscode/settings.json` to check on open and on every save of a `.c` or `.h` file.
-
-| Setting | Default | |
-|---|---|---|
-| `fwRegisterCheck.problems` | `true` | Turn the Problems check on or off |
-| `fwRegisterCheck.headers` | `**/*_regs.h` | Register headers |
-| `fwRegisterCheck.sources` | `**/*.c` | C test files |
-
-Access rules need the access type in a comment next to each `#define`, for example `/* RO */` or `/* W1C */`.
-
-## Install
-
-Download the `.vsix` from Releases, then in VS Code: Extensions view, `...` menu, **Install from VSIX...**. Or:
+Download `hw-explainers-<version>.vsix` from [Releases](https://github.com/NguyenDinhNhatNguyen/hw-explainers/releases/latest), then:
 
 ```
-code --install-extension hw-explainers-0.1.8.vsix
+code --install-extension hw-explainers-<version>.vsix
 ```
 
-## Limits
+## FW Register Check from the command line
 
-- The checks read text, they are not a compiler. See each tool's own README for what it can and cannot follow.
-- Compare headers asks for the old and new header folders; Compare board logs treats the older log file as run A.
-- The pages use the system font in VS Code; the web versions use Schibsted Grotesk.
+Needs Node.js 18 or newer, no packages:
+
+```
+git clone https://github.com/NguyenDinhNhatNguyen/hw-explainers
+node hw-explainers/apps/fw-register-check/cli.js check --hdr <header folder> --app <app folder>
+```
 
 ## Develop
 
-```
-npm install
-npm run sync       # copy site/ from the four sibling repos into media/
-npm test           # helper tests
-npm run test:e2e   # runs a real VS Code on the sample files
-npm run package    # builds the .vsix
-```
+Each app is a static page in `apps/<app>/site` with its own tests (`npm test` in its folder). The extension copies those pages into `vscode/media` before testing and packaging. One workflow, `.github/workflows/ci.yml`, tests everything, publishes the four pages to GitHub Pages, and releases the `.vsix` on a `v*` tag.
 
-MIT licence. The sample files are made up or come from the author's public UVM repositories.
+These four tools used to live in their own repositories; those are archived and point here.
 
-## Release
-
-CI (`.github/workflows/build.yml`) pulls the four app repos, runs `npm run sync`, the unit tests and the tests inside VS Code, then builds the `.vsix` (download it from the run's artifacts). It also runs every Monday, and warns when `media/` is behind the apps.
-
-To publish: set `version` in `package.json`, commit, then push a matching tag:
-
-```
-git tag v0.1.8 && git push origin v0.1.8
-```
-
-The tag run attaches `hw-explainers-<version>.vsix` to a new release.
-
+MIT licence. All sample files are made up or come from the author's public repositories.

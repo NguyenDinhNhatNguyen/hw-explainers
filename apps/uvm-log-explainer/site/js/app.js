@@ -189,7 +189,7 @@
       if (log) analyze(); else render();
     } catch (e) { $('msg').textContent = T().badFile; }
   }
-  // VS Code extension (hw-explainers-vscode) sends files from the editor here.
+  // VS Code extension (vscode/ in hw-explainers) sends files from the editor here.
   window.hostLoad = list => readFiles(list.map(f => new File([f.text], f.name)));
   for (const [btn, input] of [['open', 'file'], ['srcOpen', 'srcFile']]) {
     $(btn).onclick = () => $(input).click();

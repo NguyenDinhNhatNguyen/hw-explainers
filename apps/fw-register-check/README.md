@@ -2,7 +2,7 @@
 
 Check firmware test apps for FPGA IP bring-up against their register headers, and compare board runs. Runs in the browser or on the command line. Files never leave your machine.
 
-**Try it:** https://nguyendinhnhatnguyen.github.io/fw-register-check/
+**Try it:** https://nguyendinhnhatnguyen.github.io/hw-explainers/fw-register-check/
 
 ![FW Register Check finding a write to a read-only field and a read-modify-write that clears W1C flags in a sample app](docs/screenshot-check.png)
 

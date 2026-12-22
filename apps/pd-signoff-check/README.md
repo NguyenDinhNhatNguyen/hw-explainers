@@ -2,7 +2,7 @@
 
 Drop in a folder of Innovus, Tempus, Voltus and Pegasus reports and get a sign-off checklist: what passes, what fails, with the report line and a plain explanation. Compare two runs to see what got better or worse.
 
-**Live:** https://nguyendinhnhatnguyen.github.io/pd-signoff-check/
+**Live:** https://nguyendinhnhatnguyen.github.io/hw-explainers/pd-signoff-check/
 
 Everything runs in the browser. The page's CSP blocks all network requests, so report files never leave your machine.
 

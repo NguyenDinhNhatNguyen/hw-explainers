@@ -1,0 +1,75 @@
+name: CI
+
+# Tests the four apps and the VS Code extension, publishes the pages, and on a v* tag releases the .vsix.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 24]
+        app: [timing-path-explainer, uvm-log-explainer, fw-register-check, pd-signoff-check]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: '${{ matrix.node-version }}'}
+      - run: npm test
+        working-directory: apps/${{ matrix.app }}
+
+  vscode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - working-directory: vscode
+        run: |
+          npm ci
+          npm test
+          xvfb-run -a npm run test:e2e
+          npx vsce package --no-dependencies -o hw-explainers.vsix
+      - uses: actions/upload-artifact@v7
+        with: {name: hw-explainers-vsix, path: vscode/hw-explainers.vsix}
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: vscode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [ "$v" = "$(node -p "require('./package.json').version")" ] || { echo "::error::tag $GITHUB_REF_NAME does not match vscode/package.json"; exit 1; }
+          mv hw-explainers.vsix "hw-explainers-$v.vsix"
+          gh release create "$GITHUB_REF_NAME" "hw-explainers-$v.vsix" --title "$v" --notes "Install: code --install-extension hw-explainers-$v.vsix"
+
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [apps, vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: {group: pages, cancel-in-progress: true}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir _site && cp index.html _site/
+          for a in apps/*/; do cp -r "$a/site" "_site/$(basename "$a")"; done
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: {path: _site}
+      - id: deployment
+        uses: actions/deploy-pages@v5

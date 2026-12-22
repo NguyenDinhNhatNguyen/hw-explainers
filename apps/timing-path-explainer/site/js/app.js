@@ -379,7 +379,7 @@ function readHdl(list, prefer) {
       if (fs.length) render();
     });
 }
-// VS Code extension (hw-explainers-vscode) sends files from the editor here.
+// VS Code extension (vscode/ in hw-explainers) sends files from the editor here.
 window.hostLoad = p => { if (p.report) { $('src').value = p.report.text; run(p.report.text, null); } if (p.hdl.length) readHdl(p.hdl.map(f => new File([f.text], f.name)), 'rtl'); };
 $('rtlFile').addEventListener('change', e => { readHdl(e.target.files, 'rtl'); e.target.value = ''; });
 $('nlFile').addEventListener('change', e => { readHdl(e.target.files, 'nl'); e.target.value = ''; });

@@ -4,7 +4,7 @@ Read FPGA and ASIC timing reports from Vivado, Quartus, Cadence Genus/Tempus and
 
 ![Timing Path Explainer analyzing a Vivado report with four failing paths](docs/screenshot-light.png)
 
-**Try it:** https://nguyendinhnhatnguyen.github.io/timing-path-explainer/
+**Try it:** https://nguyendinhnhatnguyen.github.io/hw-explainers/timing-path-explainer/
 
 ---
 
@@ -12,15 +12,15 @@ Read FPGA and ASIC timing reports from Vivado, Quartus, Cadence Genus/Tempus and
 
 ### Option 1: Online
 
-Open https://nguyendinhnhatnguyen.github.io/timing-path-explainer/ in any modern browser. Nothing to install, no sign-in.
+Open https://nguyendinhnhatnguyen.github.io/hw-explainers/timing-path-explainer/ in any modern browser. Nothing to install, no sign-in.
 
 ### Option 2: Run it locally
 
 You need Git and either Node.js 18+ or Python 3.
 
 ```bash
-git clone https://github.com/NguyenDinhNhatNguyen/timing-path-explainer.git
-cd timing-path-explainer
+git clone https://github.com/NguyenDinhNhatNguyen/hw-explainers.git
+cd hw-explainers/apps/timing-path-explainer
 
 # with Node.js
 npm start
@@ -37,8 +37,8 @@ Then open http://localhost:8000.
 
 1. Fork this repository.
 2. Go to **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-3. Push a commit to `main`. The workflow in `.github/workflows/pages.yml` runs the tests, then publishes the `site/` folder.
-4. Your copy will be at `https://<your-username>.github.io/timing-path-explainer/` (also shown under **Actions** and **Settings → Pages**).
+3. Push a commit to `main`. The workflow in `.github/workflows/ci.yml` runs the tests, then publishes all four apps.
+4. Your copy will be at `https://<your-username>.github.io/hw-explainers/timing-path-explainer/` (also shown under **Actions** and **Settings → Pages**).
 
 ## Usage
 
@@ -119,7 +119,7 @@ To try your own reports, put them in `tests/fixtures/` (ignored by Git), add a c
 
 ## Feedback and tool requests
 
-- Open an [issue](https://github.com/NguyenDinhNhatNguyen/timing-path-explainer/issues/new/choose) (there are templates for reports that do not parse and for new tools), or email ndnnforwork@gmail.com (the **Request / Support** button on the page).
+- Open an [issue](https://github.com/NguyenDinhNhatNguyen/hw-explainers/issues/new/choose) (there are templates for reports that do not parse and for new tools), or email ndnnforwork@gmail.com (the **Request / Support** button on the page).
 - For a report that does not parse, include the tool version and a sample report. Do not send reports containing confidential company data.
 
 ## License

@@ -2,7 +2,7 @@
 
 Read UVM simulation logs in your browser. Identical failures are grouped, placed on a time line and linked to the testbench line that reported them. Logs never leave your machine.
 
-**Try it:** https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/
+**Try it:** https://nguyendinhnhatnguyen.github.io/hw-explainers/uvm-log-explainer/
 
 ![UVM Log Explainer analyzing a failing UART receiver log and reporting that the bit order is reversed](docs/screenshot-light.png)
 
