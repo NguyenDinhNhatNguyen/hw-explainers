@@ -13,6 +13,8 @@ const write = (dir, files) => { fs.mkdirSync(path.join(ws, dir), {recursive: tru
 write('regs', SAMPLES.old);
 write('regs_v2', SAMPLES.new.map(f => ({name: f.name.replace('_regs.h', '_v2.h'), text: f.text})));  // keep the Problems glob on v1 only
 write('app', SAMPLES.app);
+// A driver header outside *_regs.h that defines a UART_ macro: using it is not a missing register macro.
+write('drv', [{name: 'uart_drv.h', text: '#define UART_DRV_OK 0\n'}, {name: 'uart_drv.c', text: '#include "uart_drv.h"\nint uart_drv_ok(void) { return UART_DRV_OK; }\n'}]);
 write('logs', [SAMPLES.logA[0], SAMPLES.logB[0]]);
 write('uvm', [{name: 'uvm.log', text: Object.values(UVM)[0].log}, ...Object.values(UVM)[0].src]);
 fs.copyFileSync(path.join(root, 'media/tpe/samples/vivado-demo.txt'), path.join(ws, 'timing.rpt'));

@@ -28,7 +28,7 @@ Access rules need the access type in a comment next to each `#define`, for examp
 Download the `.vsix` from Releases, then in VS Code: Extensions view, `...` menu, **Install from VSIX...**. Or:
 
 ```
-code --install-extension hw-explainers-0.1.0.vsix
+code --install-extension hw-explainers-0.1.1.vsix
 ```
 
 ## Limits
@@ -48,3 +48,16 @@ npm run package    # builds the .vsix
 ```
 
 MIT licence. The sample files are made up or come from the author's public UVM repositories.
+
+## Release
+
+CI (`.github/workflows/build.yml`) pulls the four app repos, runs `npm run sync`, the unit tests and the tests inside VS Code, then builds the `.vsix` (download it from the run's artifacts). It also runs every Monday, and warns when `media/` is behind the apps.
+
+To publish: set `version` in `package.json`, commit, then push a matching tag:
+
+```
+git tag v0.1.1 && git push origin v0.1.1
+```
+
+The tag run attaches `hw-explainers-<version>.vsix` to a new release.
+

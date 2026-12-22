@@ -138,9 +138,11 @@ function activate(ctx) {
     problems.clear();
     if (!cfg().get('problems')) return 0;
     // shortcut: rereads every matching file on each save, fine for test-app folders; cache by uri if it gets slow.
-    const [h, c] = await Promise.all([vscode.workspace.findFiles(cfg().get('headers'), SKIP, 500), vscode.workspace.findFiles(cfg().get('sources'), SKIP, 2000)]);
+    const [h, c, allH] = await Promise.all([vscode.workspace.findFiles(cfg().get('headers'), SKIP, 500), vscode.workspace.findFiles(cfg().get('sources'), SKIP, 2000), vscode.workspace.findFiles('**/*.h', SKIP, 2000)]);
     if (!h.length || !c.length) return 0;
-    const [hf, cf] = await Promise.all([readAll(h, true), readAll(c, true)]);
+    // Other headers (drivers, ref models) go in with the C files so their #defines count as known macros.
+    const regs = new Set(h.map(u => u.toString())), other = allH.filter(u => !regs.has(u.toString()));
+    const [hf, cf] = await Promise.all([readAll(h, true), readAll([...c, ...other], true)]);
     const r = lib.accessDiagnostics(globalThis.FRC, globalThis.TEXT, cf, hf, lang());
     if (r.noAccess && !told) { told = true; vscode.window.showInformationMessage(globalThis.TEXT[lang()].nNoAccess); }
     const by = new Map();
