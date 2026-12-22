@@ -82,6 +82,14 @@ const by = (r, key) => r.items.find(i => i.key === key);
   assert.strictEqual(by({items: withTempus}, 'setup@postRoute').status, 'review', 'Tempus decides sign-off');
   assert.strictEqual(by(P.checklist([tdFail]), 'setup@postRoute').status, 'fail', 'alone it still fails');
 
+  // ---- a run log can hold several layer IR tables (one per scenario): one item each, never merged, with the net when named
+  const tbl = (m1, m2) => 'Layer                | IR drop (volt) | IR drop range (volt) | Elements\n---------------------|----------------|----------------------|---------\nmetal2_conn          | ' + m2 + '       | 0 -> ' + m2 + ' | 10\nmetal1_conn          | ' + m1 + '       | 0 -> ' + m1 + ' | 90\n';
+  const irLog = '== rail run, static\n== report: /home/user/run/rail/VSS_static/Reports/VSS/VSS.layerbased_ir.rpt\n' + tbl('0.0120', '0.0010') + '== rail run, dynamic\n== report: /home/user/run/rail/VSS_dynamic/Reports/VSS/VSS.layerbased_ir.rpt\n' + tbl('0.0011', '0.0001');
+  const layers = P.checklist([{name: 'run/ir/ir_vss.log', text: irLog}]).items;
+  assert.deepStrictEqual(layers.map(i => [i.check, i.data.net, i.data.worst.drop]), [['ir-layer', 'VSS', 0.012], ['ir-layer', 'VSS', 0.0011]], 'two tables, two items');
+  assert.strictEqual(P.checklist([{name: 'ir/VDD.layerbased_ir.rpt', text: tbl('0.02', '0.001')}]).items[0].data.net, 'VDD', 'net from the file name');
+  assert.strictEqual(P.checklist([{name: 'ir/ir_vdd_dyn_act0.1_layer.rpt', text: tbl('0.02', '0.001')}]).items[0].data.net, 'VDD', 'net inside a longer file name');
+
   // ---- compare pairs repeated checks by their path in the run, not by reading order
   const aSet = S.A.find(f => f.name === 'sta/setup.rpt').text, bSet = S.B.find(f => f.name === 'sta/setup.rpt').text;
   const runA = P.checklist([{name: 'r1/base/setup.rpt', text: aSet}, {name: 'r1/unc/setup.rpt', text: bSet}]).items;

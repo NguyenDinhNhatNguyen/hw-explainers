@@ -122,11 +122,24 @@
       const drop = voltage != null && min != null ? +(voltage - min).toFixed(6) : null, limit = voltage != null && threshold != null ? +(voltage - threshold).toFixed(6) : null;
       return [{check: 'ir', sub: net, line: vl || 1, status: violations == null ? 'unknown' : violations ? 'fail' : 'pass', data: {net, voltage, threshold, min, avg: m ? num(m[2]) : null, violations, drop, limit}, value: drop, better: 'lower'}];
     },
-    irLayer(t, L) {
-      const rows = [];
-      L.forEach((s, i) => { const c = s.split('|').map(x => x.trim()); if (c.length >= 4 && /^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(c[1])) rows.push({layer: c[0], drop: num(c[1]), elements: num(c[3]), line: i + 1}); });
-      const worst = rows.reduce((w, r) => (!w || r.drop > w.drop ? r : w), null);
-      return worst ? [{check: 'ir-layer', line: worst.line, status: 'info', data: {worst: {layer: worst.layer, drop: worst.drop}, layers: rows.length}, value: worst.drop, better: 'lower'}] : [];
+    // A run log may print several layer tables (one per scenario): each table is its own item.
+    irLayer(t, L, name) {
+      const NET = /(?:^|[^a-z])(VDD|VSS|GND|VCC|VPWR|VGND)(?=[^a-z]|$)/i, tables = [];
+      L.forEach((s, i) => {
+        if (/^Layer\s+\|\s+IR drop \(volt\)/.test(s)) {
+          let net;
+          for (let j = i - 1; j >= 0 && !net && !/^Layer\s+\|/.test(L[j]); j--) { const m = /layerbased_ir/.test(L[j]) && L[j].match(/([A-Za-z]\w*)\.layerbased_ir/); if (m) net = m[1]; }
+          if (!net) { const m = String(name || '').split('/').pop().match(NET); if (m) net = m[1].toUpperCase(); }
+          tables.push({net, rows: []});
+          return;
+        }
+        const c = s.split('|').map(x => x.trim());
+        if (tables.length && c.length >= 4 && /^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(c[1])) tables[tables.length - 1].rows.push({layer: c[0], drop: num(c[1]), elements: num(c[3]), line: i + 1});
+      });
+      return tables.filter(tb => tb.rows.length).map(({net, rows}) => {
+        const worst = rows.reduce((w, r) => (!w || r.drop > w.drop ? r : w), null);
+        return {check: 'ir-layer', line: worst.line, status: 'info', data: {net, worst: {layer: worst.layer, drop: worst.drop}, layers: rows.length}, value: worst.drop, better: 'lower'};
+      });
     },
     power(t, L) {
       const g = re => num((t.match(re) || [])[1]);
@@ -142,7 +155,7 @@
       const kind = detect(f.text);
       if (!kind) { unknown.push(f.name); continue; }
       const L = f.text.replace(/\r/g, '').split('\n');
-      for (const it of R[kind](f.text, L, kind === 'pvSum' ? f.name : undefined)) {
+      for (const it of R[kind](f.text, L, kind === 'pvSum' || kind === 'irLayer' ? f.name : undefined)) {
         const base = it.check + (it.sub ? '@' + it.sub : '');
         seen[base] = (seen[base] || 0) + 1;
         items.push(Object.assign({key: seen[base] > 1 ? base + '#' + seen[base] : base, kind, file: f.name}, it));
