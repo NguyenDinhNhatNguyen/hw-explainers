@@ -2,7 +2,7 @@
   "name": "hw-explainers",
   "displayName": "HW Explainers",
   "description": "Timing Path Explainer, UVM Log Explainer, FW Register Check and PD Signoff Check inside VS Code. Files never leave your machine.",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "publisher": "nguyendinhnhatnguyen",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/NguyenDinhNhatNguyen/hw-explainers-vscode"},

@@ -26,7 +26,7 @@ exports.run = async () => {
     ['hwx.frc.runs', 'frc', [f('logs/build_a.log'), f('logs/build_b.log')], /broke|hỏng/],
     ['hwx.uvm.explain', 'uvm', [f('uvm/uvm.log')], /UVM_ERROR|lỗi/i],
     ['hwx.tpe.explain', 'tpe', [f('timing.rpt')], /demo_top|slack/i],
-    ['hwx.psc.check', 'psc', [f('pd/A')], /5 checks fail|5 mục chưa đạt/],
+    ['hwx.psc.check', 'psc', [f('pd/A')], /6 checks fail|6 mục chưa đạt/],
     ['hwx.psc.compare', 'psc', [f('pd/A'), f('pd/B')], /9 checks better|9 mục tốt lên/],
   ];
   for (const [id, app, uris, expect] of cases) {

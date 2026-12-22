@@ -30,7 +30,7 @@ Access rules need the access type in a comment next to each `#define`, for examp
 Download the `.vsix` from Releases, then in VS Code: Extensions view, `...` menu, **Install from VSIX...**. Or:
 
 ```
-code --install-extension hw-explainers-0.1.7.vsix
+code --install-extension hw-explainers-0.1.8.vsix
 ```
 
 ## Limits
@@ -58,7 +58,7 @@ CI (`.github/workflows/build.yml`) pulls the four app repos, runs `npm run sync`
 To publish: set `version` in `package.json`, commit, then push a matching tag:
 
 ```
-git tag v0.1.7 && git push origin v0.1.7
+git tag v0.1.8 && git push origin v0.1.8
 ```
 
 The tag run attaches `hw-explainers-<version>.vsix` to a new release.
