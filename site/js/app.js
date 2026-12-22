@@ -164,6 +164,7 @@
     $('vFiles').replaceChildren(...sources.map(f => h('button', {'aria-pressed':f === file, onclick:() => { view.file = f.name; drawView(); center(); }}, f.name)));
     $('vCode').replaceChildren(...(file ? codeLines(file.text.replace(/\r/g, '').split('\n'), 1, n => file === own && n === g.line && 'sel')
       : [h('p', {class:'small'}, g.file ? L.noSrc(g.file) : L.noFile)]));
+    Object.assign($('vCode').dataset, {file: file ? file.name : '', line: file === own ? g.line : 1});
     const at = new Set(g.hits.map(x => x.lineNo)), from = Math.max(1, hit.lineNo - AROUND);
     $('vLog').replaceChildren(...codeLines(res.lines.slice(from - 1, hit.lineNo + AROUND), from, n => n === hit.lineNo ? 'sel' : at.has(n) && 'near'));
   }
@@ -188,6 +189,8 @@
       if (log) analyze(); else render();
     } catch (e) { $('msg').textContent = T().badFile; }
   }
+  // VS Code extension (hw-explainers-vscode) sends files from the editor here.
+  window.hostLoad = list => readFiles(list.map(f => new File([f.text], f.name)));
   for (const [btn, input] of [['open', 'file'], ['srcOpen', 'srcFile']]) {
     $(btn).onclick = () => $(input).click();
     $(input).onchange = async e => { await readFiles(e.target.files); e.target.value = ''; };
