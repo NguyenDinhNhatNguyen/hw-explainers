@@ -1,49 +1,49 @@
 name: CI
 
-# Tests the four apps and the VS Code extension, publishes the pages, and on a v* tag releases the .vsix.
+# Checks out the four tool repositories, tests and packages the VS Code extension,
+# publishes the home page, and on a v* tag releases the .vsix. The weekly run picks up tool changes.
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'
 
 permissions:
   contents: read
 
 jobs:
-  apps:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [18, 24]
-        app: [timing-path-explainer, uvm-log-explainer, fw-register-check, pd-signoff-check]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: {node-version: '${{ matrix.node-version }}'}
-      - run: npm test
-        working-directory: apps/${{ matrix.app }}
-
   vscode:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with: {path: hw-explainers}
+      # vscode/scripts/sync.js reads the tool repositories cloned next to hw-explainers
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/timing-path-explainer, path: timing-path-explainer}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/uvm-log-explainer, path: uvm-log-explainer}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/fw-register-check, path: fw-register-check}
+      - uses: actions/checkout@v7
+        with: {repository: NguyenDinhNhatNguyen/pd-signoff-check, path: pd-signoff-check}
       - uses: actions/setup-node@v7
         with: {node-version: 24}
-      - working-directory: vscode
+      - working-directory: hw-explainers/vscode
         run: |
           npm ci
           npm test
           xvfb-run -a npm run test:e2e
           npx vsce package --no-dependencies -o hw-explainers.vsix
       - uses: actions/upload-artifact@v7
-        with: {name: hw-explainers-vsix, path: vscode/hw-explainers.vsix}
+        with: {name: hw-explainers-vsix, path: hw-explainers/vscode/hw-explainers.vsix}
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
-        working-directory: vscode
+        working-directory: hw-explainers/vscode
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -54,7 +54,7 @@ jobs:
 
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [apps, vscode]
+    needs: vscode
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -65,9 +65,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          mkdir _site && cp index.html _site/
-          for a in apps/*/; do cp -r "$a/site" "_site/$(basename "$a")"; done
+      - run: mkdir _site && cp index.html _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: {path: _site}

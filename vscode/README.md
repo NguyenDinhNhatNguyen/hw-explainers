@@ -4,10 +4,10 @@ Four browser tools for hardware work, inside VS Code. Right-click a file and the
 
 | Tool | Command | Right-click on |
 |---|---|---|
-| [Timing Path Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/timing-path-explainer/) | Timing Path Explainer: Explain timing report | `.rpt`, `.txt`, `.log`, `.timing` (select `.v`/`.sv`/`.vhd` too to map paths to RTL) |
-| [UVM Log Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/uvm-log-explainer/) | UVM Log Explainer: Explain UVM log | `.log` (the workspace's `.sv`/`.svh` files are sent along, up to 300 files or 5 MB) |
-| [FW Register Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/fw-register-check/) | FW Register Check: Check access / Compare headers / Compare board logs | `.c`, `.h`, folders, `.log` |
-| [PD Signoff Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/pd-signoff-check/) | PD Signoff Check: Sign-off checklist / Compare two runs | report folders, `.rpt`, `.sum`, `.summary`, `.cls`, `.gz` (select two folders to compare without a dialog) |
+| [Timing Path Explainer](https://nguyendinhnhatnguyen.github.io/timing-path-explainer/) | Timing Path Explainer: Explain timing report | `.rpt`, `.txt`, `.log`, `.timing` (select `.v`/`.sv`/`.vhd` too to map paths to RTL) |
+| [UVM Log Explainer](https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/) | UVM Log Explainer: Explain UVM log | `.log` (the workspace's `.sv`/`.svh` files are sent along, up to 300 files or 5 MB) |
+| [FW Register Check](https://nguyendinhnhatnguyen.github.io/fw-register-check/) | FW Register Check: Check access / Compare headers / Compare board logs | `.c`, `.h`, folders, `.log` |
+| [PD Signoff Check](https://nguyendinhnhatnguyen.github.io/pd-signoff-check/) | PD Signoff Check: Sign-off checklist / Compare two runs | report folders, `.rpt`, `.sum`, `.summary`, `.cls`, `.gz` (select two folders to compare without a dialog) |
 
 In the viewer, click a line number, or press **Open in editor**, to jump to that line in the source file.
 
@@ -30,7 +30,7 @@ Access rules need the access type in a comment next to each `#define`, for examp
 Download the `.vsix` from Releases, then in VS Code: Extensions view, `...` menu, **Install from VSIX...**. Or:
 
 ```
-code --install-extension hw-explainers-0.2.0.vsix
+code --install-extension hw-explainers-0.2.1.vsix
 ```
 
 ## Limits
@@ -43,7 +43,7 @@ code --install-extension hw-explainers-0.2.0.vsix
 
 ```
 npm install
-npm run sync       # copy apps/*/site into media/ (also runs before tests and packaging)
+npm run sync       # copy site/ from the four app repos, cloned next to hw-explainers, into media/ (also runs before tests and packaging)
 npm test           # helper tests
 npm run test:e2e   # runs a real VS Code on the sample files
 npm run package    # builds the .vsix
@@ -53,12 +53,12 @@ MIT licence. The sample files are made up or come from the author's public UVM r
 
 ## Release
 
-The repository CI (`.github/workflows/ci.yml`) tests the four apps and this extension (unit tests and a real VS Code), then builds the `.vsix` (download it from the run's artifacts).
+The repository CI (`.github/workflows/ci.yml`) checks out the four app repos, tests this extension (unit tests and a real VS Code), then builds the `.vsix` (download it from the run's artifacts).
 
 To publish: set `version` in `vscode/package.json`, commit, then push a matching tag:
 
 ```
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.2.1 && git push origin v0.2.1
 ```
 
 The tag run attaches `hw-explainers-<version>.vsix` to a new release.

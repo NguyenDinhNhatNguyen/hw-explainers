@@ -1,38 +1,34 @@
 # HW Explainers
 
+Author: Nguyen Dinh Nhat Nguyen
+
 Four small browser tools for hardware work, and a VS Code extension that runs them next to your files. Everything runs locally: reports, logs and code never leave your machine.
 
-**Home page:** https://nguyendinhnhatnguyen.github.io/hw-explainers/
+The tools live in separate repositories, one per tool. This repository keeps the index, the [home page](https://nguyendinhnhatnguyen.github.io/hw-explainers/) and the VS Code extension built from those four repositories.
 
-| Tool | What it does | Folder |
+| Repository | What it does | Try it |
 |---|---|---|
-| [Timing Path Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/timing-path-explainer/) | Explains Vivado, Quartus, Genus/Tempus and OpenSTA timing paths | [apps/timing-path-explainer](apps/timing-path-explainer) |
-| [UVM Log Explainer](https://nguyendinhnhatnguyen.github.io/hw-explainers/uvm-log-explainer/) | Groups and explains failures in UVM simulation logs | [apps/uvm-log-explainer](apps/uvm-log-explainer) |
-| [FW Register Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/fw-register-check/) | Checks FPGA test firmware against register headers, compares board runs; also a CLI | [apps/fw-register-check](apps/fw-register-check) |
-| [PD Signoff Check](https://nguyendinhnhatnguyen.github.io/hw-explainers/pd-signoff-check/) | Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports | [apps/pd-signoff-check](apps/pd-signoff-check) |
-| VS Code extension | All four tools inside VS Code, with Open in editor and a Problems check | [vscode](vscode) |
+| [timing-path-explainer](https://github.com/NguyenDinhNhatNguyen/timing-path-explainer) | Explains Vivado, Quartus, Genus/Tempus and OpenSTA timing paths | [page](https://nguyendinhnhatnguyen.github.io/timing-path-explainer/) |
+| [uvm-log-explainer](https://github.com/NguyenDinhNhatNguyen/uvm-log-explainer) | Groups and explains failures in UVM simulation logs | [page](https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/) |
+| [fw-register-check](https://github.com/NguyenDinhNhatNguyen/fw-register-check) | Checks FPGA test firmware against register headers and compares board runs; also a CLI | [page](https://nguyendinhnhatnguyen.github.io/fw-register-check/) |
+| [pd-signoff-check](https://github.com/NguyenDinhNhatNguyen/pd-signoff-check) | Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports | [page](https://nguyendinhnhatnguyen.github.io/pd-signoff-check/) |
 
-## Install the VS Code extension
+## VS Code extension
 
-Download `hw-explainers-<version>.vsix` from [Releases](https://github.com/NguyenDinhNhatNguyen/hw-explainers/releases/latest), then:
+All four tools inside VS Code, with Open in editor and a Problems check. Source in [vscode](vscode). Download `hw-explainers-<version>.vsix` from [Releases](https://github.com/NguyenDinhNhatNguyen/hw-explainers/releases/latest), then:
 
 ```
 code --install-extension hw-explainers-<version>.vsix
 ```
 
-## FW Register Check from the command line
-
-Needs Node.js 18 or newer, no packages:
-
-```
-git clone https://github.com/NguyenDinhNhatNguyen/hw-explainers
-node hw-explainers/apps/fw-register-check/cli.js check --hdr <header folder> --app <app folder>
-```
-
 ## Develop
 
-Each app is a static page in `apps/<app>/site` with its own tests (`npm test` in its folder). The extension copies those pages into `vscode/media` before testing and packaging. One workflow, `.github/workflows/ci.yml`, tests everything, publishes the four pages to GitHub Pages, and releases the `.vsix` on a `v*` tag.
+Clone the four tool repositories next to this one; `vscode/scripts/sync.js` copies their `site/` folders into the extension before testing and packaging:
 
-These four tools used to live in their own repositories; those are archived and point here.
+```
+timing-path-explainer/  uvm-log-explainer/  fw-register-check/  pd-signoff-check/  hw-explainers/
+```
+
+CI (`.github/workflows/ci.yml`) does the same checkout, runs the extension tests (unit and inside a real VS Code), builds the `.vsix`, publishes the home page, and releases the `.vsix` on a `v*` tag. A weekly run picks up changes made in the tool repositories.
 
 MIT licence. All sample files are made up or come from the author's public repositories.
