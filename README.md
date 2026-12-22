@@ -28,7 +28,7 @@ Reports are recognised by content, not file name. `.gz` files are unpacked in th
 | IR drop | Voltus `*.main.rpt`, `*.layerbased_ir.rpt` | `Number of Violations` = 0 |
 | Power | `report_power` | not graded |
 
-When you compare two runs, a check that appears several times (IR scenarios, base and unc STA) is paired by its path inside each run folder. Copies that cannot be matched show as new or gone rather than being paired by guess.
+When you compare two runs, a check that appears several times (IR scenarios, base and unc STA) is paired by its path inside each run folder. Runs laid out differently are paired by the closest file path (for example `dyn_act0.1/VDD.main.rpt` with `ir_vdd_dyn_act0.1_main.rpt`); the Report column shows both files, so check the pairing there. Two equally close candidates are left unpaired, shown as new or gone, never guessed.
 
 Limits come only from the reports themselves (for example Voltus `Threshold`). Wording the app has not seen is shown as **Unknown**, never guessed.
 

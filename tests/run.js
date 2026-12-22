@@ -100,6 +100,21 @@ const by = (r, key) => r.items.find(i => i.key === key);
   const one = P.compare(P.checklist([{name: 'x/setup_old.rpt', text: aSet}]).items, P.checklist([{name: 'y/setup_new.rpt', text: bSet}]).items);
   assert.deepStrictEqual(one.map(r => !!(r.a && r.b)), [true], 'single reports pair');
 
+  // ---- runs laid out differently still pair by the closest file name; a tie is left apart, not guessed
+  const irMainTxt = S.A.find(f => f.name === 'ir/VDD.main.rpt').text;
+  const lay1 = P.checklist([{name: 'r1/ir/act0.1/VDD.main.rpt', text: irMainTxt}, {name: 'r1/ir/dyn_act0.1/VDD.main.rpt', text: irMainTxt},
+    {name: 'r1/sta/base/setup.rpt', text: aSet}, {name: 'r1/sta/unc/setup.rpt', text: aSet}]).items;
+  const lay2 = P.checklist([{name: 'r2/ir/ir_vdd_dyn_act0.1_main.rpt', text: irMainTxt}, {name: 'r2/ir/ir_vdd_static_act0.1_main.rpt', text: irMainTxt},
+    {name: 'r2/sta_p6p667/base/setup_top10.rpt', text: bSet}]).items;
+  const got = P.compare(lay1, lay2).map(r => [r.a && r.a.file, r.b && r.b.file]).sort();
+  assert.deepStrictEqual(got, [
+    ['r1/ir/act0.1/VDD.main.rpt', 'r2/ir/ir_vdd_static_act0.1_main.rpt'],
+    ['r1/ir/dyn_act0.1/VDD.main.rpt', 'r2/ir/ir_vdd_dyn_act0.1_main.rpt'],
+    ['r1/sta/base/setup.rpt', 'r2/sta_p6p667/base/setup_top10.rpt'],
+    ['r1/sta/unc/setup.rpt', null]].sort(), 'closest names pair');
+  const tie = P.compare(P.checklist([{name: 'r1/x/setup.rpt', text: aSet}, {name: 'r1/y/setup.rpt', text: aSet}]).items, P.checklist([{name: 'r2/z/setup.rpt', text: bSet}]).items);
+  assert.ok(tie.every(r => !(r.a && r.b)), 'a tie pairs nothing');
+
   // ---- compare A with B
   const rows = Object.fromEntries(P.compare(a.items, b.items).map(r => [r.key, r.change]));
   assert.strictEqual(rows['setup@postRoute'], 'better');

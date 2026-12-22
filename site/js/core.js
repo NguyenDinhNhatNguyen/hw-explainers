@@ -172,6 +172,18 @@
   function pairUp(A, B) {
     const pairs = [], left = new Set(B);
     for (const x of A) { const y = B.find(y => left.has(y) && base(y) === base(x) && inRun(y.file) === inRun(x.file)); if (y) left.delete(y); pairs.push([x, y]); }
+    // Runs laid out differently: pair the leftovers by the closest path (shared name parts), best match first.
+    // shortcut: a name-similarity heuristic; two equally close candidates are left apart rather than guessed.
+    const parts = f => new Set(inRun(f).toLowerCase().replace(/\.(gz)$/, '').replace(/\.[a-z]+$/, '').split(/[\/_.\-]+/).filter(Boolean));
+    const score = (x, y) => { const a = parts(x.file), b = parts(y.file); let n = 0; for (const t of a) if (b.has(t)) n++; return n / (a.size + b.size - n); };
+    const cand = [];
+    for (const p of pairs) if (!p[1]) for (const y of left) if (base(y) === base(p[0])) { const sc = score(p[0], y); if (sc > 0) cand.push({p, y, sc}); }
+    cand.sort((u, v) => v.sc - u.sc);
+    for (const c of cand) {
+      if (c.p[1] || !left.has(c.y)) continue;
+      if (cand.some(o => o !== c && o.sc === c.sc && (o.p === c.p || o.y === c.y) && !o.p[1] && left.has(o.y))) continue;
+      c.p[1] = c.y; left.delete(c.y);
+    }
     // A check with one report on each side still pairs when the file was renamed.
     for (const p of pairs) if (!p[1]) {
       const xs = pairs.filter(q => !q[1] && base(q[0]) === base(p[0])), ys = [...left].filter(y => base(y) === base(p[0]));
