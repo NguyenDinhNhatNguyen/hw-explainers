@@ -32,7 +32,7 @@
         pv: d => d.total ? `${d.total} kết quả ở ${d.rules.length} trên ${d.checks} rule. Nhiều nhất: ${d.rules.slice(0, 2).map(r => r.rule + ' ' + r.count).join(', ')}` : `Không có kết quả ở ${d.checks} rule`,
         lvs: d => d.result ? d.result + (d.mismatch ? `, ${d.mismatch} cell không khớp` : '') : 'Không thấy dòng Run Result',
         ir: d => `${d.net}: sụt lớn nhất ${mv(d.drop)}, giới hạn ${mv(d.limit)}, ${d.violations} vi phạm`,
-        'ir-layer': d => `Sụt nhiều nhất ở ${d.worst.layer}: ${mv(d.worst.drop)}`,
+        'ir-layer': d => `${d.net ? d.net + ': ' : ''}Sụt nhiều nhất ở ${d.worst.layer}: ${mv(d.worst.drop)}`,
         power: d => `${d.total} ${d.unit}. Internal ${d.internal}, switching ${d.switching}, leakage ${d.leakage}`,
       },
       H: {
@@ -87,7 +87,7 @@
         pv: d => d.total ? `${pl(d.total, 'result')} in ${d.rules.length} of ${d.checks} rules. Most: ${d.rules.slice(0, 2).map(r => r.rule + ' ' + r.count).join(', ')}` : `No results in ${d.checks} rules`,
         lvs: d => d.result ? d.result + (d.mismatch ? `, ${pl(d.mismatch, 'cell')} mismatched` : '') : 'No Run Result line',
         ir: d => `${d.net}: worst drop ${mv(d.drop)}, limit ${mv(d.limit)}, ${pl(d.violations, 'violation')}`,
-        'ir-layer': d => `Most drop on ${d.worst.layer}: ${mv(d.worst.drop)}`,
+        'ir-layer': d => `${d.net ? d.net + ': ' : ''}Most drop on ${d.worst.layer}: ${mv(d.worst.drop)}`,
         power: d => `${d.total} ${d.unit}. Internal ${d.internal}, switching ${d.switching}, leakage ${d.leakage}`,
       },
       H: {
