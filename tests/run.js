@@ -13,7 +13,8 @@ const by = (r, key) => r.items.find(i => i.key === key);
     'pnr/soc_top_postRoute.summary': 'timeDesign', 'pnr/soc_top_postRoute_hold.summary': 'timeDesign',
     'pnr/drc.rpt': 'verifyDrc', 'pnr/connectivity.rpt': 'connectivity', 'pnr/antenna.rpt': 'antenna', 'pnr/power.rpt': 'power',
     'sta/setup.rpt': 'tempus', 'sta/hold.rpt': 'tempus', 'pv/drc/result.sum': 'pvDrc', 'pv/ant/result.sum': 'pvAnt',
-    'pv/lvs/soc_top.lvsrpt.cls': 'lvs', 'ir/VDD.main.rpt': 'irMain', 'ir/VDD.layerbased_ir.rpt': 'irLayer'});
+    'pv/lvs/soc_top.lvsrpt.cls': 'lvs', 'ir/VDD.main.rpt': 'irMain', 'ir/VDD.layerbased_ir.rpt': 'irLayer',
+    'sta/violators.rpt': 'violators', 'pnr/placement_check.rpt': 'checkPlace', 'lec/lec_verification.rpt': 'lec'});
   assert.strictEqual(P.detect('hello world\n'), null, 'unknown text');
 
   // ---- checklist, run A (before ECO)
@@ -23,7 +24,8 @@ const by = (r, key) => r.items.find(i => i.key === key);
   assert.deepStrictEqual(st, {
     'setup@postRoute': 'review', 'hold@postRoute': 'pass', 'drv@postRoute': 'fail', 'density@postRoute': 'info',
     'drc': 'fail', 'conn': 'review', 'antenna': 'pass', 'power': 'info', 'sta-setup': 'fail', 'sta-hold': 'pass',
-    'pv-drc': 'fail', 'pv-ant': 'fail', 'lvs': 'pass', 'ir@VDD': 'pass', 'ir-layer': 'info'});
+    'pv-drc': 'fail', 'pv-ant': 'fail', 'lvs': 'pass', 'ir@VDD': 'pass', 'ir-layer': 'info', 'viol': 'fail', 'place': 'pass', 'lec': 'review'});
+  assert.deepStrictEqual(by(a, 'viol').data.sections.map(x => x.name + ':' + x.count), ['max_delay/setup:2', 'max_transition:2'], 'violators agree with sta-setup and DRV');
   const setup = by(a, 'setup@postRoute');
   assert.deepStrictEqual([setup.data.wns, setup.data.tns, setup.data.viol, setup.data.all], [-0.031, -0.212, 12, 6120]);
   assert.deepStrictEqual(setup.data.groups.map(g => g.name), ['all', 'reg2reg', 'reg2cgate', 'default']);
@@ -134,6 +136,9 @@ const by = (r, key) => r.items.find(i => i.key === key);
   assert.deepStrictEqual([vg.status, vg.value, vg.data.sections.length], ['pass', 0, 0]);
   assert.deepStrictEqual([place(1, 0), place(0, 3), place(0, 0)].map(t => only('pnr/placement_check.rpt', t)[0]).map(i => [i.check, i.status, i.data.unplaced]),
     [['place', 'pass', 0], ['place', 'fail', 3], ['place', 'unknown', 0]]);
+  // Any summary line that counts violations above zero fails, whatever the exact wording.
+  const placeBad = only('p.rpt', place(0, 0).replace('## Summary: ', '## Summary: \n## Number of Overlap Violations = 4'))[0];
+  assert.deepStrictEqual([placeBad.status, placeBad.data.viol, placeBad.line], ['fail', 4, 3]);
   const lecs = ['PASS', 'ABORT', 'FAIL:NONEQ', 'PASS,'].map(r => only('lec/lec_verification.rpt', lec(r))[0]);
   assert.deepStrictEqual(lecs.map(i => [i.check, i.status, i.data.result]), [['lec', 'pass', 'PASS'], ['lec', 'review', 'ABORT'], ['lec', 'fail', 'FAIL:NONEQ'], ['lec', 'pass', 'PASS']]);
   assert.strictEqual(lecs[1].line, 10, 'opens at the Compare Results line');

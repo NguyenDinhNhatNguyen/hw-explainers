@@ -26,7 +26,7 @@ Reports are recognised by content, not file name. `.gz` files are unpacked in th
 | Antenna | Innovus `verifyProcessAntenna` | `No Violations Found` |
 | DRC, antenna (sign-off) | Pegasus `result.sum`, or a short summary starting `Rules in database: N, rules with results: N, results: N` | `Total DRC Results` = 0, or `results: 0` |
 | LVS | Pegasus `.lvsrpt.cls` | `Run Result : MATCH` |
-| Placement | Innovus `checkPlace` | `No violations found` and 0 unplaced instances (any other wording shows as unknown) |
+| Placement | Innovus `checkPlace` | `No violations found` and 0 unplaced instances. A summary line counting violations above zero fails; other wording shows as unknown |
 | Logic equivalence | Conformal `report_verification` | `Compare Results: PASS` (`ABORT` is flagged for review, `FAIL` fails) |
 | IR drop | Voltus `*.main.rpt`, `*.layerbased_ir.rpt` | `Number of Violations` = 0 |
 | Power | `report_power` | not graded |

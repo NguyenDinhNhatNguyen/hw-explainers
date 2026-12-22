@@ -127,6 +127,16 @@ End Summary
 Bounds : ( 120.940, 80.385 ) ( 121.060, 80.710 )`).join('\n') + `\n  Total Violations : ${viols.length} Viols.\n` : 'No DRC violations were found\n');
   const ant = n => head('Innovus 21.19-s058_1', 'verifyProcessAntenna -reportfile antenna.rpt') + (n ? '' : 'No Violations Found\n');
 
+  // Tempus report_constraint -all_violators: setup rows, then DRV rows with the pin on its own line.
+  const viol = (setup, tran) => head('Tempus 23.14-s089_1', 'report_constraint -all_violators > /home/user/run/sta/violators.rpt') + '# format : frame 0 : split 1\n\n' +
+    'max_delay/setup\n---------------------------\n' + (setup.length ? '      End Point                      Slack     Cause      View\n' + setup.map(([p, v]) => `      ${p} r      ${v.toFixed(3)}     VIOLATED     av_setup`).join('\n') : 'No paths found') +
+    '\n\nmin_delay/hold\n---------------------------\nNo paths found\n\nCheck type : max_transition\n---------------------------\n' +
+    (tran.length ? '     Pin Name       Required     Actual     Slack      View\n' + tran.map(([p, r, x]) => `     ${p}\n                    ${r.toFixed(3)}        ${x.toFixed(3)}      ${(r - x).toFixed(3)}     av_setup`).join('\n') : ' No Violations found') +
+    '\n\nCheck type : max_capacitance\n---------------------------\n No Violations found\n';
+  const place = n => head('Innovus 21.19-s058_1', 'checkPlace /home/user/run/reports/placement_check.rpt') +
+    `## No violations found ##\n## Summary: \n#########################################################\n## Number of Placed Instances = ${n}\n##   of which 96 are fixed.\n## Number of Unplaced Instances = 0\n`;
+  const lec = (res, ab) => `================================================================================\n                            Verification Report\n--------------------------------------------------------------------------------\nCategory                                                                  Count\n--------------------------------------------------------------------------------\n1. Non-standard modeling options used:                                      0\n--------------------------------------------------------------------------------\n2. Incomplete verification:                                                 0\n--------------------------------------------------------------------------------\n3. User modification to design:                                             0\n--------------------------------------------------------------------------------\n5. Design ambiguity:                                                        0\n--------------------------------------------------------------------------------\n6. Compare Results:                                                       ${res}\n================================================================================\n` + (ab ? `\nAbort points: ${ab}\n` : '');
+
   const A = [
     {name: 'pnr/soc_top_postRoute.summary', text: td('Setup', 'postRoute', ['-0.031', '-0.031', ' 0.012', ' 3.900'], ['-0.212', '-0.212', ' 0.000', ' 0.000'], ['  12   ', '  12   ', '   0   ', '   0   '], [' 6120  ', ' 6010  ', '  90   ', '  20   '], ['2 (4)', '-0.087'], '78.512')},
     {name: 'pnr/soc_top_postRoute_hold.summary', text: td('Hold', 'postRoute', [' 0.015', ' 0.015', ' 0.060', ' 0.210'], [' 0.000', ' 0.000', ' 0.000', ' 0.000'], ['   0   ', '   0   ', '   0   ', '   0   '], [' 6120  ', ' 6010  ', '  90   ', '  20   '], null, '78.512')},
@@ -141,6 +151,9 @@ Bounds : ( 120.940, 80.385 ) ( 121.060, 80.710 )`).join('\n') + `\n  Total Viola
     {name: 'pv/lvs/soc_top.lvsrpt.cls', text: lvs('MATCH')},
     {name: 'ir/VDD.main.rpt', text: ir('0.893', '0.899', 0)},
     {name: 'ir/VDD.layerbased_ir.rpt', text: layers([['metal2_conn', 0.000135, 0.9, 1114], ['metal1_conn', 0.0069, 0.893, 52958]])},
+    {name: 'sta/violators.rpt', text: viol([['u_core/pc_q_reg[4]/D', -0.031], ['u_core/pc_q_reg[3]/D', -0.008]], [['u_core/n_812', 0.28, 0.341], ['u_dma/n_97', 0.28, 0.367]])},
+    {name: 'pnr/placement_check.rpt', text: place(18420)},
+    {name: 'lec/lec_verification.rpt', text: lec('ABORT', 12)},
   ];
   const B = [
     {name: 'pnr/soc_top_postRoute.summary', text: td('Setup', 'postRoute', [' 0.004', ' 0.004', ' 0.020', ' 3.910'], [' 0.000', ' 0.000', ' 0.000', ' 0.000'], ['   0   ', '   0   ', '   0   ', '   0   '], [' 6124  ', ' 6014  ', '  90   ', '  20   '], ['0 (0)', ' 0.000'], '78.640')},
@@ -156,6 +169,9 @@ Bounds : ( 120.940, 80.385 ) ( 121.060, 80.710 )`).join('\n') + `\n  Total Viola
     {name: 'pv/lvs/soc_top.lvsrpt.cls', text: lvs('MATCH')},
     {name: 'ir/VDD.main.rpt', text: ir('0.894', '0.899', 0)},
     {name: 'ir/VDD.layerbased_ir.rpt', text: layers([['metal2_conn', 0.000135, 0.9, 1114], ['metal1_conn', 0.0061, 0.894, 52960]])},
+    {name: 'sta/violators.rpt', text: viol([], [])},
+    {name: 'pnr/placement_check.rpt', text: place(18436)},
+    {name: 'lec/lec_verification.rpt', text: lec('PASS')},
   ];
   return {A, B, fail: {lvs: lvs('MISMATCH'), ir: ir('0.840', '0.880', 37)}};
 })();

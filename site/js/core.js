@@ -81,9 +81,10 @@
     checkPlace(t, L) {
       const ul = lineOf(L, /Number of Unplaced Instances = \d+/), pl = lineOf(L, /Number of Placed Instances = \d+/), clean = lineOf(L, /No violations found/i);
       const unplaced = ul ? +L[ul - 1].match(/= (\d+)/)[1] : null, placed = pl ? +L[pl - 1].match(/= (\d+)/)[1] : null;
-      // shortcut: only the clean wording is known; other wording stays "unknown" until a real report with violations is seen.
-      const status = unplaced ? 'fail' : clean ? 'pass' : 'unknown';
-      return [{check: 'place', line: unplaced ? ul : clean || ul || 1, status, data: {placed, unplaced}, value: unplaced, better: 'lower'}];
+      // shortcut: no real report with violations seen yet; any "## ... viol... = N" line above zero counts, other wording stays "unknown".
+      const vl = L.findIndex(s => /^##.*viol\w*\D*=\s*[1-9]/i.test(s)) + 1, viol = vl ? +L[vl - 1].match(/=\s*(\d+)/)[1] : 0;
+      const status = unplaced || viol ? 'fail' : clean ? 'pass' : 'unknown';
+      return [{check: 'place', line: vl || (unplaced ? ul : clean || ul || 1), status, data: {placed, unplaced, viol}, value: (unplaced || 0) + viol, better: 'lower'}];
     },
     lec(t, L) {
       const n = lineOf(L, /^\s*\d+\.\s+Compare Results:/), result = n ? (L[n - 1].match(/Compare Results:\s*([A-Z][A-Z:]*)/) || [])[1] || null : null;
