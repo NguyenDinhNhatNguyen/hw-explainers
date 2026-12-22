@@ -26,7 +26,7 @@ exports.run = async () => {
     ['hwx.frc.runs', 'frc', [f('logs/build_a.log'), f('logs/build_b.log')], /broke|hỏng/],
     ['hwx.uvm.explain', 'uvm', [f('uvm/uvm.log')], /UVM_ERROR|lỗi/i],
     ['hwx.tpe.explain', 'tpe', [f('timing.rpt')], /demo_top|slack/i],
-    ['hwx.psc.check', 'psc', [f('pd/A')], /6 checks fail|6 mục chưa đạt/],
+    ['hwx.psc.check', 'psc', [f('pd/A')], /5 checks fail|5 mục chưa đạt/],
     ['hwx.psc.compare', 'psc', [f('pd/A'), f('pd/B')], /9 checks better|9 mục tốt lên/],
   ];
   for (const [id, app, uris, expect] of cases) {
@@ -37,5 +37,11 @@ exports.run = async () => {
     assert(text, id + ' shows a result');
     assert.deepStrictEqual(p.errors, [], id + ' page errors');
   }
-  void path;
+  // Open in editor: the compare panel holds both runs' sta/setup.rpt, and the B copy must open, at the line asked.
+  const psc = api.panels.get('psc');
+  await psc.open('pd/B/sta/setup.rpt', 8);
+  const ed = await until(async () => { const e = vscode.window.activeTextEditor; return e && /pd[\\/]B[\\/]sta[\\/]setup\.rpt$/.test(e.document.fileName) && e; });
+  console.log(`open in editor: ${ed ? path.relative(ws.fsPath, ed.document.fileName) + ':' + (ed.selection.active.line + 1) : 'NOT OPENED'}`);
+  assert(ed, 'the B copy opens');
+  assert.strictEqual(ed.selection.active.line, 7, 'at line 8');
 };

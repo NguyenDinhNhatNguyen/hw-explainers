@@ -11,6 +11,7 @@
       const rules = t.match(/^RULECHECK \S+/gm) || [];
       return rules.length && rules.every(r => /^RULECHECK ANT/.test(r)) ? 'pvAnt' : 'pvDrc';
     }
+    if (/^Rules in database: \d+, rules with results: \d+, results: \d+/m.test(t)) return 'pvSum';
     if (/Pegasus LVS COMPARISON/.test(t)) return 'lvs';
     if (/POWER NET REPORT/.test(t) && /IR DROP ANALYSIS/.test(t)) return 'irMain';
     if (/^Layer\s+\|\s+IR drop \(volt\)/m.test(t)) return 'irLayer';
@@ -97,6 +98,16 @@
       return [{check, line: tl || 1, status: total ? 'fail' : 'pass', data: {total, checks, rules}, value: total, better: 'lower'}];
     },
     pvAnt(t, L) { return R.pvDrc(t, L, 'pv-ant'); },
+    // Short Pegasus summary: a totals line, then 'results macro std rule: description' rows.
+    pvSum(t, L, name) {
+      const rules = [];
+      L.forEach((s, i) => { const m = s.match(/^\s*(\d+)\s+\d+\s+\d+\s+(\S+?):/); if (m && +m[1]) rules.push({rule: m[2], count: +m[1], line: i + 1}); });
+      rules.sort((x, y) => y.count - x.count);
+      const m = t.match(/^Rules in database: (\d+), rules with results: \d+, results: (\d+)/m), tl = lineOf(L, /^Rules in database:/);
+      // shortcut: with no rule listed, antenna versus DRC comes from the folder or file name.
+      const ant = rules.length ? rules.every(r => /^ANT/i.test(r.rule)) : /(^|[\/_.])ant(enna)?([\/_.]|$)/i.test(name || '');
+      return [{check: ant ? 'pv-ant' : 'pv-drc', line: tl, status: +m[2] ? 'fail' : 'pass', data: {total: +m[2], checks: +m[1], rules}, value: +m[2], better: 'lower'}];
+    },
     lvs(t, L) {
       const rl = lineOf(L, /Run Result\s*:/), result = rl ? L[rl - 1].match(/Run Result\s*:\s*(\S+)/)[1] : null;
       const notes = L.slice(0, 40).map(s => (s.match(/\[(?:INFO|WARN\w*|ERROR)\]\s+(.*\S)/) || [])[1]).filter(Boolean);
@@ -131,20 +142,33 @@
       const kind = detect(f.text);
       if (!kind) { unknown.push(f.name); continue; }
       const L = f.text.replace(/\r/g, '').split('\n');
-      for (const it of R[kind](f.text, L)) {
+      for (const it of R[kind](f.text, L, kind === 'pvSum' ? f.name : undefined)) {
         const base = it.check + (it.sub ? '@' + it.sub : '');
         seen[base] = (seen[base] || 0) + 1;
         items.push(Object.assign({key: seen[base] > 1 ? base + '#' + seen[base] : base, kind, file: f.name}, it));
       }
     }
+    // Tempus is the sign-off number: with it in the run, a negative Innovus estimate is only worth a look.
+    for (const it of items) if (it.kind === 'timeDesign' && it.status === 'fail' && /^(setup|hold)$/.test(it.check) && items.some(x => x.check === 'sta-' + it.check)) { it.status = 'review'; it.data.tempus = true; }
     return {items, unknown};
   }
 
   const RANK = {fail: 0, review: 1, unknown: 2, info: 3, pass: 4};
+  // Repeated checks (several IR scenarios, base and unc STA) pair by their path inside the run, never by reading order.
+  const base = i => i.key.replace(/#\d+$/, ''), inRun = f => f.includes('/') ? f.slice(f.indexOf('/') + 1) : f;
+  function pairUp(A, B) {
+    const pairs = [], left = new Set(B);
+    for (const x of A) { const y = B.find(y => left.has(y) && base(y) === base(x) && inRun(y.file) === inRun(x.file)); if (y) left.delete(y); pairs.push([x, y]); }
+    // A check with one report on each side still pairs when the file was renamed.
+    for (const p of pairs) if (!p[1]) {
+      const xs = pairs.filter(q => !q[1] && base(q[0]) === base(p[0])), ys = [...left].filter(y => base(y) === base(p[0]));
+      if (xs.length === 1 && ys.length === 1) { p[1] = ys[0]; left.delete(ys[0]); }
+    }
+    return pairs.concat([...left].map(y => [undefined, y]));
+  }
   function compare(A, B) {
-    const a = new Map(A.map(i => [i.key, i])), b = new Map(B.map(i => [i.key, i]));
-    return [...new Set([...a.keys(), ...b.keys()])].map(key => {
-      const x = a.get(key), y = b.get(key);
+    return pairUp(A, B).map(([x, y]) => {
+      const key = (x || y).key;
       let change;
       if (!x) change = 'new';
       else if (!y) change = 'gone';

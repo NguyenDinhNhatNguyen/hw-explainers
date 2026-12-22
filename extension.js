@@ -44,17 +44,19 @@ function activate(ctx) {
     const entry = {panel, errors: [], waiting: new Map()};
     let ready;
     entry.ready = new Promise(r => { ready = r; });
+    // The page's "Open in editor" button and line numbers post {type: 'open', file, line}.
+    entry.open = async (file, line) => {
+      const target = byName.get(file) || (await vscode.workspace.findFiles('**/' + path.basename(String(file)), SKIP, 1))[0];
+      if (!target) return void vscode.window.showWarningMessage(`${file}: ${lang() === 'vi' ? 'không thấy trong workspace' : 'not found in the workspace'}`);
+      const pos = new vscode.Position(Math.max(0, (line | 0) - 1), 0);
+      return vscode.window.showTextDocument(target, {viewColumn: vscode.ViewColumn.One, selection: new vscode.Range(pos, pos)});
+    };
     entry.peek = () => new Promise(r => { const id = Math.random(); entry.waiting.set(id, r); w.postMessage({type: 'peek', id}); });
     w.onDidReceiveMessage(async m => {
       if (m.type === 'ready') { if (payload) w.postMessage({type: 'load', payload: plain(payload)}); ready(); }
       if (m.type === 'error') { entry.errors.push(m.message); console.error(`[${APPS[app]}] ${m.message}`); }
       if (m.type === 'peek' && entry.waiting.has(m.id)) { entry.waiting.get(m.id)(m.text); entry.waiting.delete(m.id); }
-      if (m.type === 'open') {
-        const target = byName.get(m.file) || (await vscode.workspace.findFiles('**/' + path.basename(String(m.file)), SKIP, 1))[0];
-        if (!target) return void vscode.window.showWarningMessage(`${m.file}: ${lang() === 'vi' ? 'không thấy trong workspace' : 'not found in the workspace'}`);
-        const pos = new vscode.Position(Math.max(0, (m.line | 0) - 1), 0);
-        vscode.window.showTextDocument(target, {viewColumn: vscode.ViewColumn.One, selection: new vscode.Range(pos, pos)});
-      }
+      if (m.type === 'open') await entry.open(m.file, m.line);
     }, null, ctx.subscriptions);
     panel.onDidDispose(() => { if (panels.get(app) === entry) panels.delete(app); }, null, ctx.subscriptions);
     panels.set(app, entry);
