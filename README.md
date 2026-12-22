@@ -13,7 +13,9 @@ In the viewer, click a line number, or press **Open in editor**, to jump to that
 
 ## Problems tab
 
-FW Register Check also checks the workspace's C files against the register headers and lists what it finds in the Problems tab: must-fix findings as errors, the rest as warnings. It runs again when a `.c` or `.h` file is saved.
+FW Register Check can check the workspace's C files against the register headers and list what it finds in the Problems tab: must-fix findings as warnings, the rest as information. It never marks errors, since its rules are heuristics, not the compiler.
+
+It is off by default. Run **FW Register Check: Refresh problems** to check once, or set `"fwRegisterCheck.problems": true` in a project's `.vscode/settings.json` to check on open and on every save of a `.c` or `.h` file.
 
 | Setting | Default | |
 |---|---|---|
@@ -28,7 +30,7 @@ Access rules need the access type in a comment next to each `#define`, for examp
 Download the `.vsix` from Releases, then in VS Code: Extensions view, `...` menu, **Install from VSIX...**. Or:
 
 ```
-code --install-extension hw-explainers-0.1.1.vsix
+code --install-extension hw-explainers-0.1.2.vsix
 ```
 
 ## Limits
@@ -56,7 +58,7 @@ CI (`.github/workflows/build.yml`) pulls the four app repos, runs `npm run sync`
 To publish: set `version` in `package.json`, commit, then push a matching tag:
 
 ```
-git tag v0.1.1 && git push origin v0.1.1
+git tag v0.1.2 && git push origin v0.1.2
 ```
 
 The tag run attaches `hw-explainers-<version>.vsix` to a new release.

@@ -134,9 +134,10 @@ function activate(ctx) {
   const problems = vscode.languages.createDiagnosticCollection('fw-register-check');
   ctx.subscriptions.push(problems);
   let told = false;
-  async function refresh() {
+  // force: the Refresh command checks once even when automatic checking is off.
+  async function refresh(force) {
     problems.clear();
-    if (!cfg().get('problems')) return 0;
+    if (force !== true && !cfg().get('problems')) return 0;
     // shortcut: rereads every matching file on each save, fine for test-app folders; cache by uri if it gets slow.
     const [h, c, allH] = await Promise.all([vscode.workspace.findFiles(cfg().get('headers'), SKIP, 500), vscode.workspace.findFiles(cfg().get('sources'), SKIP, 2000), vscode.workspace.findFiles('**/*.h', SKIP, 2000)]);
     if (!h.length || !c.length) return 0;
@@ -147,14 +148,14 @@ function activate(ctx) {
     if (r.noAccess && !told) { told = true; vscode.window.showInformationMessage(globalThis.TEXT[lang()].nNoAccess); }
     const by = new Map();
     for (const d of r.items) {
-      const x = new vscode.Diagnostic(new vscode.Range(d.line - 1, d.start, d.line - 1, d.end), d.message, d.severity === 'fix' ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning);
+      const x = new vscode.Diagnostic(new vscode.Range(d.line - 1, d.start, d.line - 1, d.end), d.message, d.severity === 'fix' ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information);
       x.source = 'FW Register Check';
       by.set(d.file, [...(by.get(d.file) || []), x]);
     }
     for (const [name, list] of by) problems.set(cf.find(f => f.name === name).uri, list);
     return r.items.length;
   }
-  cmd('hwx.frc.problems', refresh);
+  cmd('hwx.frc.problems', () => refresh(true));
   ctx.subscriptions.push(vscode.workspace.onDidSaveTextDocument(d => { if (/\.[ch]$/i.test(d.fileName)) refresh(); }));
   ctx.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('fwRegisterCheck')) refresh(); }));
   refresh();

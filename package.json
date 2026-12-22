@@ -2,7 +2,7 @@
   "name": "hw-explainers",
   "displayName": "HW Explainers",
   "description": "Timing Path Explainer, UVM Log Explainer, FW Register Check and PD Signoff Check inside VS Code. Files never leave your machine.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "nguyendinhnhatnguyen",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/NguyenDinhNhatNguyen/hw-explainers-vscode"},
@@ -36,7 +36,7 @@
     "configuration": {
       "title": "FW Register Check",
       "properties": {
-        "fwRegisterCheck.problems": {"type": "boolean", "default": true, "description": "Show access-rule findings for C files in the Problems tab."},
+        "fwRegisterCheck.problems": {"type": "boolean", "default": false, "description": "Check C files automatically on open and save, and show findings in the Problems tab (must-fix as warnings, to-review as information). Off by default: run FW Register Check: Refresh problems to check once."},
         "fwRegisterCheck.headers": {"type": "string", "default": "**/*_regs.h", "description": "Glob for the register headers."},
         "fwRegisterCheck.sources": {"type": "string", "default": "**/*.c", "description": "Glob for the C test files."}
       }

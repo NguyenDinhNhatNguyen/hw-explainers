@@ -10,12 +10,15 @@ exports.run = async () => {
   const api = await ext.activate();
   const ws = vscode.workspace.workspaceFolders[0].uri, f = p => vscode.Uri.joinPath(ws, p);
 
-  // Problems: the sample SoC has 6 must-fix findings and 1 to review.
+  // Problems are off by default: opening the workspace marks nothing.
+  const ours = () => vscode.languages.getDiagnostics().flatMap(([, ds]) => ds.filter(d => d.source === 'FW Register Check'));
+  await new Promise(r => setTimeout(r, 1500));
+  assert.strictEqual(ours().length, 0, 'no diagnostics until asked');
+  // Running the command checks once: 6 must-fix findings as warnings, 1 to review as information, never errors.
   await vscode.commands.executeCommand('hwx.frc.problems');
-  const all = vscode.languages.getDiagnostics().flatMap(([, ds]) => ds.filter(d => d.source === 'FW Register Check'));
-  const err = all.filter(d => d.severity === vscode.DiagnosticSeverity.Error).length, warn = all.filter(d => d.severity === vscode.DiagnosticSeverity.Warning).length;
-  console.log(`problems: ${err} errors, ${warn} warnings`);
-  assert.deepStrictEqual([err, warn], [6, 1]);
+  const n = sev => ours().filter(d => d.severity === sev).length, S = vscode.DiagnosticSeverity;
+  console.log(`problems: ${n(S.Error)} errors, ${n(S.Warning)} warnings, ${n(S.Information)} info`);
+  assert.deepStrictEqual([n(S.Error), n(S.Warning), n(S.Information)], [0, 6, 1]);
 
   // Each command opens its app and the app shows a result for the files it was sent.
   const cases = [
