@@ -11,7 +11,7 @@ The tools live in separate repositories, one per tool. This repository keeps the
 | [timing-path-explainer](https://github.com/NguyenDinhNhatNguyen/timing-path-explainer) | Explains Vivado, Quartus, Genus/Tempus and OpenSTA timing paths | [page](https://nguyendinhnhatnguyen.github.io/timing-path-explainer/) |
 | [uvm-log-explainer](https://github.com/NguyenDinhNhatNguyen/uvm-log-explainer) | Groups and explains failures in UVM simulation logs | [page](https://nguyendinhnhatnguyen.github.io/uvm-log-explainer/) |
 | [fw-register-check](https://github.com/NguyenDinhNhatNguyen/fw-register-check) | Checks FPGA test firmware against register headers and compares board runs; also a CLI | [page](https://nguyendinhnhatnguyen.github.io/fw-register-check/) |
-| [pd-signoff-check](https://github.com/NguyenDinhNhatNguyen/pd-signoff-check) | Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports | [page](https://nguyendinhnhatnguyen.github.io/pd-signoff-check/) |
+| [pd-signoff-check](https://github.com/NguyenDinhNhatNguyen/pd-signoff-check) | Sign-off checklist and run comparison for Innovus, Tempus, Voltus, Pegasus and Conformal reports; also a CLI | [page](https://nguyendinhnhatnguyen.github.io/pd-signoff-check/) |
 
 ## VS Code extension
 
